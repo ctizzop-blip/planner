@@ -52,7 +52,7 @@ private class FakeTaskRepository : TaskRepository {
     override suspend fun restore(deleted: DeletedTask) = tasks.update { it + deleted.task }
 }
 
-private class FakeSettingsRepository : SettingsRepository {
+class FakeSettingsRepository : SettingsRepository {
     override val settings = MutableStateFlow(AppSettings())
     override suspend fun setThemeMode(mode: ThemeMode) = settings.update { it.copy(themeMode = mode) }
     override suspend fun setGlassTint(tint: GlassTintPreset) = settings.update { it.copy(glassTint = tint) }
@@ -60,6 +60,7 @@ private class FakeSettingsRepository : SettingsRepository {
     override suspend fun setFirstDayOfWeek(day: DayOfWeek) = settings.update { it.copy(firstDayOfWeek = day) }
     override suspend fun setShowCompletedTasks(show: Boolean) = settings.update { it.copy(showCompletedTasks = show) }
     override suspend fun setShowDeviceCalendars(show: Boolean) = settings.update { it.copy(showDeviceCalendars = show) }
+    override suspend fun setNotificationPromptShown(shown: Boolean) = settings.update { it.copy(notificationPromptShown = shown) }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

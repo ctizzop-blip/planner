@@ -82,6 +82,10 @@ data class ReminderEntity(
     val minutesBefore: Int,
     /** If snoozed, the epoch millis the snoozed reminder fires at. */
     val snoozedUntil: Long?,
-    /** Start (epoch millis) of the last occurrence this reminder fired for, to avoid double alerts. */
+    /**
+     * Watermark (epoch millis): only occurrences starting after this still need this reminder. Set to
+     * the occurrence start when the reminder fires, and to the creation time for new reminders, so
+     * nothing fires twice and editing an event never re-fires a reminder that already went off.
+     */
     val lastFiredOccurrence: Long?,
 )

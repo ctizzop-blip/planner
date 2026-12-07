@@ -34,7 +34,20 @@ the same artifacts and avoids Central's rate limits on CI machines.
 ui/theme/            design system (colors, type, glass, components, icons, transitions)
 ui/shell/            activity root, desktop background, taskbar navigation
 feature/<name>/      calendar, tasks, calculator, settings
-data/, domain/       repositories, Room (from phase C), settings (DataStore)
+domain/              pure logic: task ordering, recurrence, reminder times, day-timeline layout
+data/                Room database and repositories, settings (DataStore)
+reminders/           AlarmManager scheduling, notifications, boot/time-change receivers
 ```
+
+## Reminders
+
+Each reminder has at most one pending alarm, for its next occurrence; when it fires, the next one
+is scheduled. Alarms are re-armed on boot, time or time-zone change, app update, app start and
+when exact-alarm permission is granted. Exact alarms are used when allowed; otherwise inexact
+while-idle alarms (may be a few minutes late), and the calendar shows an info bar about it.
+
+Time handling: timed events store an instant plus the zone they were created in and repeat on
+that zone's wall clock (a weekly 09:00 stays at 09:00 across DST). All-day events store plain
+dates, so they show on the same dates in every time zone.
 
 Fonts: Noto Sans, bundled under the SIL Open Font License (`licenses/NotoSans-OFL.txt`).

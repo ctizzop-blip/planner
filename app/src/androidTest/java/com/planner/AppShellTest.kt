@@ -24,6 +24,7 @@ class AppShellTest {
     @Test
     fun taskbarSwitchesBetweenWindows() {
         compose.onNodeWithContentDescription(str(R.string.tab_calendar)).assertIsSelected()
+        compose.onNodeWithTag("new_event").assertExists()
         compose.onNodeWithContentDescription(str(R.string.tab_tasks)).performClick()
         compose.onNodeWithContentDescription(str(R.string.tab_tasks)).assertIsSelected()
         compose.onNodeWithTag("new_task").assertExists()

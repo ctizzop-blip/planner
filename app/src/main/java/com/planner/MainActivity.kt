@@ -1,6 +1,7 @@
 package com.planner
 
 import android.graphics.Color
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -26,7 +27,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
-            PlannerRoot(settings)
+            val pending by viewModel.pendingIntent.collectAsStateWithLifecycle()
+            PlannerRoot(
+                settings = settings,
+                alerts = viewModel.reminderAlerts,
+                pendingIntent = pending,
+                onIntentHandled = viewModel::consumeIntent,
+            )
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        viewModel.onNewIntent(intent)
     }
 }

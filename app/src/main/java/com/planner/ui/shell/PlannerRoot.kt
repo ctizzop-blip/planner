@@ -27,7 +27,18 @@ import androidx.navigation.navArgument
 import com.planner.domain.settings.AppSettings
 import com.planner.domain.settings.ThemeMode
 import com.planner.feature.calculator.CalculatorScreen
-import com.planner.feature.calendar.CalendarPlaceholder
+import com.planner.feature.calendar.CalendarRoutes
+import com.planner.feature.calendar.CalendarScreen
+import com.planner.feature.calendar.DayScreen
+import com.planner.feature.calendar.EventEditorScreen
+import com.planner.reminders.ReminderAlert
+import android.content.Intent
+import androidx.compose.foundation.layout.Box
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
+import androidx.navigation.navDeepLink
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 import com.planner.feature.settings.ComponentGalleryScreen
 import com.planner.feature.settings.SettingsScreen
 import com.planner.feature.tasks.MatrixScreen
@@ -40,7 +51,12 @@ import com.planner.ui.theme.components.TaskbarButton
 import com.planner.ui.theme.glass.DesktopBackground
 
 @Composable
-fun PlannerRoot(settings: AppSettings) {
+fun PlannerRoot(
+    settings: AppSettings,
+    alerts: Flow<ReminderAlert> = emptyFlow(),
+    pendingIntent: Intent? = null,
+    onIntentHandled: () -> Unit = {},
+) {
     val dark = when (settings.themeMode) {
         ThemeMode.AERO -> false
         ThemeMode.BASIC_DARK -> true
@@ -49,15 +65,27 @@ fun PlannerRoot(settings: AppSettings) {
     AeroTheme(darkTheme = dark, tintHue = Color(settings.glassTint.argb)) {
         DesktopBackground(Modifier.fillMaxSize()) {
             val nav = rememberNavController()
+            LaunchedEffect(pendingIntent) {
+                if (pendingIntent != null) {
+                    nav.handleDeepLink(pendingIntent)
+                    onIntentHandled()
+                }
+            }
             Column(Modifier.fillMaxSize()) {
-                PlannerNavHost(
-                    nav,
+                Box(
                     Modifier
                         .weight(1f)
                         .windowInsetsPadding(
                             WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
                         ),
-                )
+                ) {
+                    PlannerNavHost(nav, Modifier.fillMaxSize())
+                    ReminderBalloonHost(
+                        alerts = alerts,
+                        onOpen = { nav.navigate(CalendarRoutes.day(it.start.toLocalDate(), it.event.id)) },
+                        modifier = Modifier.align(Alignment.BottomStart),
+                    )
+                }
                 PlannerTaskbar(nav)
             }
         }
@@ -75,7 +103,35 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
         popEnterTransition = { AeroTransitions.windowEnter },
         popExitTransition = { AeroTransitions.windowExit },
     ) {
-        composable(TopLevel.CALENDAR.route) { CalendarPlaceholder() }
+        composable(TopLevel.CALENDAR.route) {
+            CalendarScreen(
+                onOpenDay = { nav.navigate(CalendarRoutes.day(it)) },
+                onNewEvent = { nav.navigate(CalendarRoutes.newEvent(it)) },
+                onOpenEvent = { nav.navigate(CalendarRoutes.event(it)) },
+            )
+        }
+        composable(
+            CalendarRoutes.DAY,
+            arguments = listOf(
+                navArgument(CalendarRoutes.DATE_ARG) { type = NavType.StringType },
+                navArgument(CalendarRoutes.HIGHLIGHT_ARG) { type = NavType.LongType; defaultValue = -1L },
+            ),
+            deepLinks = listOf(navDeepLink { uriPattern = CalendarRoutes.DAY_DEEP_LINK }),
+        ) {
+            DayScreen(
+                onClose = { if (!nav.popBackStack()) nav.navigate(TopLevel.CALENDAR.route) },
+                onNewEvent = { date, hour -> nav.navigate(CalendarRoutes.newEvent(date, hour)) },
+                onOpenEvent = { nav.navigate(CalendarRoutes.event(it)) },
+            )
+        }
+        composable(
+            CalendarRoutes.EVENT,
+            arguments = listOf(
+                navArgument(CalendarRoutes.EVENT_ARG) { type = NavType.LongType },
+                navArgument(CalendarRoutes.DATE_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument(CalendarRoutes.HOUR_ARG) { type = NavType.IntType; defaultValue = -1 },
+            ),
+        ) { EventEditorScreen(onClose = { nav.popBackStack() }) }
         composable(TopLevel.TASKS.route) {
             MatrixScreen(onOpenQuadrant = { q -> nav.navigate(Routes.quadrant(q.name)) })
         }

@@ -12,6 +12,8 @@ import androidx.room.migration.Migration
 abstract class PlannerDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
     abstract fun eventLinkDao(): EventLinkDao
+    abstract fun eventDao(): EventDao
+    abstract fun reminderDao(): ReminderDao
 
     companion object {
         const val NAME = "planner.db"

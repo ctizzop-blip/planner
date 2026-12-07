@@ -21,4 +21,6 @@ data class AppSettings(
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val showCompletedTasks: Boolean = true,
     val showDeviceCalendars: Boolean = false,
+    /** The notification explanation dialog was shown once (it is not repeated). */
+    val notificationPromptShown: Boolean = false,
 )

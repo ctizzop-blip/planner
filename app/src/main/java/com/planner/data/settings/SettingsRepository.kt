@@ -23,6 +23,7 @@ interface SettingsRepository {
     suspend fun setFirstDayOfWeek(day: DayOfWeek)
     suspend fun setShowCompletedTasks(show: Boolean)
     suspend fun setShowDeviceCalendars(show: Boolean)
+    suspend fun setNotificationPromptShown(shown: Boolean)
 }
 
 @Singleton
@@ -37,6 +38,7 @@ class DataStoreSettingsRepository @Inject constructor(
         val FirstDay = stringPreferencesKey("first_day_of_week")
         val ShowCompleted = booleanPreferencesKey("show_completed_tasks")
         val DeviceCalendars = booleanPreferencesKey("show_device_calendars")
+        val NotificationPrompt = booleanPreferencesKey("notification_prompt_shown")
     }
 
     override val settings: Flow<AppSettings> = dataStore.data.map { p ->
@@ -48,6 +50,7 @@ class DataStoreSettingsRepository @Inject constructor(
             firstDayOfWeek = p[Keys.FirstDay].toEnumOr(defaults.firstDayOfWeek),
             showCompletedTasks = p[Keys.ShowCompleted] ?: defaults.showCompletedTasks,
             showDeviceCalendars = p[Keys.DeviceCalendars] ?: defaults.showDeviceCalendars,
+            notificationPromptShown = p[Keys.NotificationPrompt] ?: defaults.notificationPromptShown,
         )
     }
 
@@ -57,6 +60,7 @@ class DataStoreSettingsRepository @Inject constructor(
     override suspend fun setFirstDayOfWeek(day: DayOfWeek) { dataStore.edit { it[Keys.FirstDay] = day.name } }
     override suspend fun setShowCompletedTasks(show: Boolean) { dataStore.edit { it[Keys.ShowCompleted] = show } }
     override suspend fun setShowDeviceCalendars(show: Boolean) { dataStore.edit { it[Keys.DeviceCalendars] = show } }
+    override suspend fun setNotificationPromptShown(shown: Boolean) { dataStore.edit { it[Keys.NotificationPrompt] = shown } }
 }
 
 private inline fun <reified E : Enum<E>> String?.toEnumOr(default: E): E =

@@ -18,7 +18,17 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import com.planner.data.repo.EventRepository
+import com.planner.data.repo.RoomEventRepository
+import com.planner.reminders.AlarmReminderScheduler
+import com.planner.reminders.ApplicationScope
+import com.planner.reminders.ReminderScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Singleton
 
 @Module
@@ -29,8 +39,14 @@ object AppModule {
     fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
         PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("settings") }
 
+    /** System clock whose zone follows the device setting, even after a time-zone change. */
     @Provides
-    fun provideClock(): Clock = Clock.systemDefaultZone()
+    fun provideClock(): Clock = SystemDefaultZoneClock
+
+    @Provides
+    @Singleton
+    @ApplicationScope
+    fun provideApplicationScope(): CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     @Provides
     @Singleton
@@ -48,4 +64,16 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindTaskRepository(impl: RoomTaskRepository): TaskRepository
+
+    @Binds
+    abstract fun bindEventRepository(impl: RoomEventRepository): EventRepository
+
+    @Binds
+    abstract fun bindReminderScheduler(impl: AlarmReminderScheduler): ReminderScheduler
+}
+
+private object SystemDefaultZoneClock : Clock() {
+    override fun getZone(): ZoneId = ZoneId.systemDefault()
+    override fun withZone(zone: ZoneId): Clock = system(zone)
+    override fun instant(): Instant = Instant.now()
 }

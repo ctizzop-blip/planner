@@ -20,8 +20,6 @@
     <string name="tab_settings">Settings</string>
 
     <!-- Placeholders (phase A) -->
-    <string name="placeholder_heading">Coming soon</string>
-    <string name="placeholder_calendar">The month view, agenda and reminders arrive in phase D.</string>
 
     <!-- Calculator -->
     <string name="calc_error_divide_by_zero">Cannot divide by zero</string>
@@ -148,4 +146,101 @@
     <string name="gallery_balloon_body">Starts in 15 minutes · Room 4</string>
     <string name="gallery_info_bar">Task deleted.</string>
     <string name="gallery_show_info_bar">Show info bar</string>
+
+    <!-- Calendar -->
+    <string name="calendar_today">Today</string>
+    <string name="calendar_day_view">Day view</string>
+    <string name="calendar_open_day">Open day view</string>
+    <string name="agenda_empty">No events</string>
+    <string name="cd_zoom_out_year">Show the whole year</string>
+    <string name="cd_previous_year">Previous year</string>
+    <string name="cd_next_year">Next year</string>
+    <string name="cd_previous_day">Previous day</string>
+    <string name="cd_next_day">Next day</string>
+    <string name="cd_new_event_at">New event at %1$s</string>
+    <string name="cd_now_line">Current time, %1$s</string>
+    <string name="cd_has_reminder">Has a reminder</string>
+    <string name="cd_remove_reminder">Remove reminder: %1$s</string>
+    <plurals name="cd_day_events">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d or more events</item>
+    </plurals>
+
+    <!-- Events -->
+    <string name="event_new">New event</string>
+    <string name="event_edit">Edit event</string>
+    <string name="event_untitled">(No title)</string>
+    <string name="event_all_day">All day</string>
+    <string name="event_range">%1$s – %2$s</string>
+    <string name="event_from">From %1$s</string>
+    <string name="event_until">Until %1$s</string>
+    <string name="event_time_location">%1$s · %2$s</string>
+    <string name="event_times_in_zone">Times are in %1$s, where this event was created.</string>
+    <string name="event_field_title">Title</string>
+    <string name="event_field_location">Location</string>
+    <string name="event_field_all_day">All-day event</string>
+    <string name="event_field_start">Starts</string>
+    <string name="event_field_end">Ends</string>
+    <string name="event_field_repeat">Repeat</string>
+    <string name="event_field_color">Color</string>
+    <string name="event_field_reminders">Reminders</string>
+    <string name="event_field_notes">Notes</string>
+    <string name="event_error_end_before_start">The end must not be before the start.</string>
+    <string name="event_delete_title">Delete event</string>
+    <string name="event_delete_message">Delete “%1$s”? Repeating events are deleted with all their occurrences.</string>
+    <string name="repeat_none">Does not repeat</string>
+    <string name="repeat_daily">Every day</string>
+    <string name="repeat_weekly">Every week</string>
+    <string name="repeat_monthly">Every month</string>
+    <string name="repeat_yearly">Every year</string>
+    <string name="color_blue">Blue</string>
+    <string name="color_green">Green</string>
+    <string name="color_orange">Orange</string>
+    <string name="color_red">Red</string>
+    <string name="color_purple">Purple</string>
+    <string name="color_teal">Teal</string>
+    <string name="color_pink">Pink</string>
+    <string name="color_graphite">Graphite</string>
+
+    <!-- Reminders -->
+    <string name="reminder_none">No reminders</string>
+    <string name="reminder_add">Add reminder</string>
+    <string name="reminder_at_time">At time of event</string>
+    <plurals name="reminder_minutes_before">
+        <item quantity="one">%d minute before</item>
+        <item quantity="other">%d minutes before</item>
+    </plurals>
+    <plurals name="reminder_hours_before">
+        <item quantity="one">%d hour before</item>
+        <item quantity="other">%d hours before</item>
+    </plurals>
+    <plurals name="reminder_days_before">
+        <item quantity="one">%d day before</item>
+        <item quantity="other">%d days before</item>
+    </plurals>
+    <plurals name="reminder_weeks_before">
+        <item quantity="one">%d week before</item>
+        <item quantity="other">%d weeks before</item>
+    </plurals>
+    <string name="reminder_custom">Custom…</string>
+    <string name="reminder_custom_title">Custom reminder</string>
+    <string name="reminder_custom_amount">Amount</string>
+    <string name="reminder_custom_unit">Unit</string>
+    <string name="reminder_custom_before">before the event starts</string>
+    <string name="unit_minutes">minutes</string>
+    <string name="unit_hours">hours</string>
+    <string name="unit_days">days</string>
+    <string name="unit_weeks">weeks</string>
+    <string name="channel_reminders">Event reminders</string>
+    <string name="channel_reminders_description">Alerts for upcoming calendar events</string>
+    <string name="notification_snooze">Snooze 10 min</string>
+    <string name="notification_open">Open</string>
+    <string name="permission_notifications_title">Allow reminder notifications</string>
+    <string name="permission_notifications_body">Planner shows a notification when an event reminder is due, even when the app is closed. Android will ask you to allow notifications next.</string>
+    <string name="permission_continue">Continue</string>
+    <string name="permission_not_now">Not now</string>
+    <string name="permission_notifications_off">Notifications are off. Reminders only appear while Planner is open.</string>
+    <string name="permission_turn_on">Turn on</string>
+    <string name="permission_exact_off">Exact alarms are not allowed, so reminders may arrive a few minutes late.</string>
+    <string name="permission_allow">Allow</string>
 </resources>
