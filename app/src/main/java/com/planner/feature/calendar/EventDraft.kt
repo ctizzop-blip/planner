@@ -5,6 +5,7 @@ import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.planner.domain.calendar.Event
@@ -54,7 +55,7 @@ class EventDraft(private val original: Event?, defaults: Defaults) {
     var endDate: LocalDate by mutableStateOf(defaults.date)
     var endTime: LocalTime by mutableStateOf(LocalTime.of(10, 0))
     var repeat by mutableStateOf(original?.repeat ?: Repeat.NONE)
-    var color by mutableStateOf(original?.color ?: EventColors.DEFAULT)
+    var color by mutableIntStateOf(original?.color ?: EventColors.DEFAULT)
     val reminders = mutableStateListOf<Int>()
     /** The linked task's id, applied when the event is saved. */
     var linkedTaskId: Long? by mutableStateOf(original?.linkedTaskId)

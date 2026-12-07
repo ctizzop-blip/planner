@@ -101,6 +101,10 @@ data class AeroColors(
     // Dialog
     val dialogStrip: Color,
     val dialogStripBorder: Color,
+    // Control Panel task pane (left column of Settings)
+    val panelPaneTop: Color,
+    val panelPaneBottom: Color,
+    val panelPaneBorder: Color,
 ) {
     /**
      * Glass tint for an arbitrary hue (quadrant colors, user presets). Light mode keeps the hue
@@ -203,6 +207,7 @@ fun aeroLightColors(tintHue: Color): AeroColors = AeroColors(
     inputBackground = Color.White, inputBorder = Color(0xFFABADB3), inputBorderFocused = Color(0xFF3D7BAD),
     checkMark = Color(0xFF2B4B83),
     dialogStrip = Color(0xFFF0F0F0), dialogStripBorder = Color(0xFFDFDFDF),
+    panelPaneTop = Color(0xFFF1F7FD), panelPaneBottom = Color(0xFFE2EEFA), panelPaneBorder = Color(0xFFB9D1EA),
 )
 
 fun aeroBasicDarkColors(tintHue: Color): AeroColors = AeroColors(
@@ -271,4 +276,5 @@ fun aeroBasicDarkColors(tintHue: Color): AeroColors = AeroColors(
     inputBackground = Color(0xFF1C1C1C), inputBorder = Color(0xFF5A5A5A), inputBorderFocused = Color(0xFF5DA0D6),
     checkMark = Color(0xFFBFD8FF),
     dialogStrip = Color(0xFF2E2E2E), dialogStripBorder = Color(0xFF3E3E3E),
+    panelPaneTop = Color(0xFF2C3440), panelPaneBottom = Color(0xFF232A33), panelPaneBorder = Color(0xFF3D4856),
 )

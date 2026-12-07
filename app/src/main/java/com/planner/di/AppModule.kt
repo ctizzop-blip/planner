@@ -18,6 +18,8 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import com.planner.data.device.ContentResolverDeviceCalendars
+import com.planner.data.device.DeviceCalendarRepository
 import com.planner.data.repo.EventRepository
 import com.planner.data.repo.LinkRepository
 import com.planner.data.repo.RoomLinkRepository
@@ -69,6 +71,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindEventRepository(impl: RoomEventRepository): EventRepository
+
+    @Binds
+    abstract fun bindDeviceCalendars(impl: ContentResolverDeviceCalendars): DeviceCalendarRepository
 
     @Binds
     abstract fun bindLinkRepository(impl: RoomLinkRepository): LinkRepository

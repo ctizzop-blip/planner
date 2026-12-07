@@ -80,7 +80,10 @@ class CalendarCallbacks(
     val newEvent: (LocalDate) -> Unit,
     val openEvent: (Long) -> Unit,
     val openTask: (Task) -> Unit = {},
-)
+    val openExternal: (Occurrence) -> Unit = {},
+) {
+    fun open(o: Occurrence) = if (o.event.external != null) openExternal(o) else openEvent(o.event.id)
+}
 
 @Composable
 fun CalendarScreen(
@@ -93,6 +96,7 @@ fun CalendarScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val promptShown by permissions.promptShown.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     val callbacks = remember(viewModel) {
         CalendarCallbacks(
             select = viewModel::select,
@@ -104,6 +108,7 @@ fun CalendarScreen(
             newEvent = onNewEvent,
             openEvent = onOpenEvent,
             openTask = onOpenTask,
+            openExternal = { openInDeviceCalendar(context, it) },
         )
     }
     CalendarContent(state, callbacks) {
@@ -146,7 +151,7 @@ fun CalendarContent(state: CalendarUiState, callbacks: CalendarCallbacks, banner
                     AgendaRow(
                         o,
                         state.selected,
-                        onClick = { callbacks.openEvent(o.event.id) },
+                        onClick = { callbacks.open(o) },
                         linkedTask = o.event.linkedTaskId?.let(state.linkedTasks::get),
                         onOpenTask = callbacks.openTask,
                     )
@@ -385,7 +390,8 @@ fun AgendaRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            val sub = if (o.event.location.isBlank()) time else stringResource(R.string.event_time_location, time, o.event.location)
+            val parts = listOf(time, o.event.location, o.event.external?.calendarName.orEmpty()).filter { it.isNotBlank() }
+            val sub = parts.joinToString(" · ")
             Text(sub, style = AeroTheme.typography.small, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (o.event.reminders.isNotEmpty()) {
@@ -410,3 +416,20 @@ fun AgendaRow(
 
 /** Checkmark green for completed linked tasks (≥ 3:1 against the list background in both themes). */
 fun DoneGreen(dark: Boolean): Color = if (dark) Color(0xFF7BD389) else Color(0xFF2E7D32)
+
+/** Opens a device-calendar occurrence in the system calendar app (Planner shows them read-only). */
+fun openInDeviceCalendar(context: android.content.Context, o: Occurrence) {
+    val ref = o.event.external ?: return
+    val intent = android.content.Intent(
+        android.content.Intent.ACTION_VIEW,
+        android.content.ContentUris.withAppendedId(android.provider.CalendarContract.Events.CONTENT_URI, ref.eventId),
+    )
+        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, ref.beginMillis)
+        .putExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, ref.endMillis)
+        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+    try {
+        context.startActivity(intent)
+    } catch (_: android.content.ActivityNotFoundException) {
+        android.widget.Toast.makeText(context, R.string.device_calendar_no_app, android.widget.Toast.LENGTH_SHORT).show()
+    }
+}

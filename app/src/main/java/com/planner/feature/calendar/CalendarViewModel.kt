@@ -3,7 +3,10 @@ package com.planner.feature.calendar
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.planner.data.device.DeviceCalendarRepository
 import com.planner.data.repo.EventRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
 import com.planner.data.repo.TaskRepository
 import com.planner.domain.tasks.Task
 import com.planner.data.settings.SettingsRepository
@@ -80,6 +83,7 @@ fun buildMonth(month: YearMonth, firstDayOfWeek: DayOfWeek, events: List<Event>,
 class CalendarViewModel @Inject constructor(
     repository: EventRepository,
     tasks: TaskRepository,
+    device: DeviceCalendarRepository,
     settings: SettingsRepository,
     private val clock: Clock,
     private val saved: SavedStateHandle,
@@ -103,13 +107,27 @@ class CalendarViewModel @Inject constructor(
         Nav(LocalDate.ofEpochDay(s), YearMonth.parse(m), z, y)
     }
 
+    /**
+     * Read-only device events for the visible grid (any first day of week) plus the selected day.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val deviceEvents: Flow<List<Event>> = nav.map { n ->
+        val gridFrom = n.month.atDay(1).minusDays(7)
+        val gridTo = n.month.atEndOfMonth().plusDays(15)
+        minOf(gridFrom, n.selected) to maxOf(gridTo, n.selected.plusDays(1))
+    }.distinctUntilChanged().flatMapLatest { (from, to) -> device.observe(from, to, clock.zone) }
+
+    private val allEvents: Flow<Pair<List<Event>, List<Event>>> =
+        combine(repository.observeEvents(), deviceEvents) { own, external -> own to external }
+
     val state: StateFlow<CalendarUiState> = combine(
-        repository.observeEvents(),
+        allEvents,
         settings.settings.map { it.firstDayOfWeek }.distinctUntilChanged(),
         nav,
         today,
         tasks.observeTasks(),
-    ) { events, firstDay, n, today, allTasks ->
+    ) { (own, external), firstDay, n, today, allTasks ->
+        val events = own + external
         val linkedIds = events.mapNotNullTo(HashSet()) { it.linkedTaskId }
         val zone = clock.zone
         CalendarUiState(
@@ -121,7 +139,7 @@ class CalendarViewModel @Inject constructor(
             year = n.year,
             weeks = buildMonth(n.month, firstDay, events, zone),
             agenda = Recurrence.on(events, n.selected, zone),
-            hasReminders = events.any { it.reminders.isNotEmpty() },
+            hasReminders = own.any { it.reminders.isNotEmpty() },
             linkedTasks = allTasks.filter { it.id in linkedIds }.associateBy { it.id },
             loaded = true,
         )

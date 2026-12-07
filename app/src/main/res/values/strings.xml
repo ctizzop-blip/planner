@@ -174,7 +174,6 @@
     <string name="event_range">%1$s – %2$s</string>
     <string name="event_from">From %1$s</string>
     <string name="event_until">Until %1$s</string>
-    <string name="event_time_location">%1$s · %2$s</string>
     <string name="event_times_in_zone">Times are in %1$s, where this event was created.</string>
     <string name="event_field_title">Title</string>
     <string name="event_field_location">Location</string>
@@ -266,4 +265,45 @@
     <string name="cd_open_linked_task">Open linked task</string>
     <string name="cd_open_linked_task_named">Open linked task: %1$s</string>
     <string name="cd_task_done">Linked task completed</string>
+
+    <!-- Settings (Control Panel) -->
+    <string name="settings_pane_title">Settings home</string>
+    <string name="settings_see_also">See also</string>
+    <string name="settings_system_notifications">Android notification settings</string>
+    <string name="settings_calendar">Calendar and Reminders</string>
+    <string name="settings_tasks">Tasks</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_about">About Planner</string>
+    <string name="settings_appearance_title">Change the look of Planner</string>
+    <string name="settings_glass_tint_hint">Choose the color of window title bars and glass.</string>
+    <string name="settings_preview">Preview</string>
+    <string name="settings_calendar_title">Calendar options</string>
+    <string name="settings_week">Week</string>
+    <string name="settings_first_day">First day of the week</string>
+    <string name="settings_reminders">Reminders</string>
+    <string name="settings_default_reminder">Default reminder for new events</string>
+    <string name="settings_default_reminder_hint">You can still change or remove it on each event.</string>
+    <string name="settings_device_calendars">Other calendars on this device</string>
+    <string name="settings_show_device_calendars">Show events from this device\'s calendars</string>
+    <string name="settings_device_calendars_hint">They appear read-only; tapping one opens it in your calendar app. Planner never changes them.</string>
+    <string name="settings_calendar_denied">Calendar access was not granted, so these events cannot be shown.</string>
+    <string name="settings_open_app_settings">Open app settings</string>
+    <string name="settings_tasks_title">Task options</string>
+    <string name="settings_task_lists">Task lists</string>
+    <string name="settings_show_completed_hint">Completed tasks stay in their quadrant, at the bottom.</string>
+    <string name="settings_notifications_title">Notifications and alarms</string>
+    <string name="settings_permission_status">Status</string>
+    <string name="settings_status_notifications">Reminder notifications</string>
+    <string name="settings_status_exact">Exact alarms</string>
+    <string name="settings_status_on">On</string>
+    <string name="settings_status_off">Off: reminders only show while Planner is open</string>
+    <string name="settings_status_allowed">Allowed: reminders arrive on time</string>
+    <string name="settings_status_not_allowed">Not allowed: reminders may be a few minutes late</string>
+    <string name="settings_change">Change</string>
+    <string name="settings_notifications_hint">These are Android settings; changes made there show here when you come back.</string>
+    <string name="settings_about_title">About Planner</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_body">A calendar, an Eisenhower Matrix and a calculator in one app. All data stays on this device.</string>
+    <string name="settings_font_license">Noto Sans is used under the SIL Open Font License 1.1.</string>
+    <string name="device_calendar_no_app">No calendar app is available to open this event.</string>
 </resources>

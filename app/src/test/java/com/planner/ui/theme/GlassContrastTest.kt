@@ -54,6 +54,17 @@ class GlassContrastTest {
     }
 
     @Test
+    fun controlPanelPaneLinksMeetAA() {
+        for (colors in listOf(aeroLightColors(Color(0xFF6FA8DC)), aeroBasicDarkColors(Color(0xFF6FA8DC)))) {
+            for (bg in listOf(colors.panelPaneTop, colors.panelPaneBottom)) {
+                assertTrue("link dark=${colors.isDark}", contrast(colors.link, bg) >= 4.5)
+                assertTrue("heading dark=${colors.isDark}", contrast(colors.heading, bg) >= 4.5)
+                assertTrue("text dark=${colors.isDark}", contrast(colors.text, bg) >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun bodyTextMeetsAA() {
         for (colors in listOf(aeroLightColors(Color(0xFF6FA8DC)), aeroBasicDarkColors(Color(0xFF6FA8DC)))) {
             assertTrue(contrast(colors.text, colors.windowBody) >= 4.5)

@@ -52,7 +52,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.planner.R
+import com.planner.data.device.DeviceCalendarRepository
 import com.planner.data.repo.EventRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flatMapLatest
 import com.planner.data.repo.TaskRepository
 import com.planner.domain.calendar.Occurrence
 import com.planner.domain.calendar.Recurrence
@@ -95,6 +98,7 @@ data class DayUiState(
 class DayViewModel @Inject constructor(
     repository: EventRepository,
     tasks: TaskRepository,
+    device: DeviceCalendarRepository,
     private val clock: Clock,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -103,8 +107,14 @@ class DayViewModel @Inject constructor(
     private val dateFlow = saved.getStateFlow(KEY_DATE, initial.toEpochDay())
     private val highlight: Long = saved.get<Long>(CalendarRoutes.HIGHLIGHT_ARG) ?: -1L
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val deviceEvents = dateFlow.flatMapLatest { d ->
+        val date = LocalDate.ofEpochDay(d)
+        device.observe(date, date.plusDays(1), clock.zone)
+    }
+
     val state: StateFlow<DayUiState> = combine(
-        repository.observeEvents(),
+        combine(repository.observeEvents(), deviceEvents) { own, external -> own + external },
         dateFlow,
         minuteTicker(clock),
         tasks.observeTasks(),
@@ -134,7 +144,10 @@ class DayCallbacks(
     val newEvent: (LocalDate, Int) -> Unit,
     val openEvent: (Long) -> Unit,
     val close: () -> Unit,
-)
+    val openExternal: (Occurrence) -> Unit = {},
+) {
+    fun open(o: Occurrence) = if (o.event.external != null) openExternal(o) else openEvent(o.event.id)
+}
 
 @Composable
 fun DayScreen(
@@ -144,7 +157,8 @@ fun DayScreen(
     viewModel: DayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    DayContent(state, remember(viewModel) { DayCallbacks(viewModel::show, onNewEvent, onOpenEvent, onClose) })
+    val context = LocalContext.current
+    DayContent(state, remember(viewModel) { DayCallbacks(viewModel::show, onNewEvent, onOpenEvent, onClose) { openInDeviceCalendar(context, it) } })
 }
 
 object DayTags {
@@ -188,7 +202,7 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
                     ) {
                         state.allDay.forEach { o ->
                             AllDayChip(o, highlighted = o.event.id == state.highlight, done = o.event.linkedTaskId in state.doneTaskIds) {
-                                callbacks.openEvent(o.event.id)
+                                callbacks.open(o)
                             }
                         }
                     }
@@ -289,7 +303,7 @@ private fun Timeline(state: DayUiState, callbacks: DayCallbacks, modifier: Modif
                     timeText = formatOnDay(context, b.occurrence, state.date),
                     highlighted = b.occurrence.event.id == state.highlight,
                     done = b.occurrence.event.linkedTaskId in state.doneTaskIds,
-                    onClick = { callbacks.openEvent(b.occurrence.event.id) },
+                    onClick = { callbacks.open(b.occurrence) },
                     modifier = Modifier
                         .offset { IntOffset((Gutter + colWidth * b.column).roundToPx() + 2, top.roundToPx()) }
                         .size(colWidth - 2.dp, height - 1.dp),

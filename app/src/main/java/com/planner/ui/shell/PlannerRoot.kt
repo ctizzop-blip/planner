@@ -32,7 +32,12 @@ import com.planner.feature.calendar.CalendarScreen
 import com.planner.feature.calendar.DayScreen
 import com.planner.feature.calendar.EventEditorScreen
 import com.planner.reminders.ReminderAlert
+import android.app.ActivityManager
 import android.content.Intent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import com.planner.ui.theme.glass.LocalLowRamDevice
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -64,31 +69,35 @@ fun PlannerRoot(
         ThemeMode.BASIC_DARK -> true
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
     }
+    val context = LocalContext.current
+    val lowRam = remember { context.getSystemService(ActivityManager::class.java).isLowRamDevice }
     AeroTheme(darkTheme = dark, tintHue = Color(settings.glassTint.argb)) {
-        DesktopBackground(Modifier.fillMaxSize()) {
-            val nav = rememberNavController()
-            LaunchedEffect(pendingIntent) {
-                if (pendingIntent != null) {
-                    nav.handleDeepLink(pendingIntent)
-                    onIntentHandled()
+        CompositionLocalProvider(LocalLowRamDevice provides lowRam) {
+            DesktopBackground(Modifier.fillMaxSize()) {
+                val nav = rememberNavController()
+                LaunchedEffect(pendingIntent) {
+                    if (pendingIntent != null) {
+                        nav.handleDeepLink(pendingIntent)
+                        onIntentHandled()
+                    }
                 }
-            }
-            Column(Modifier.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .windowInsetsPadding(
-                            WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
-                        ),
-                ) {
-                    PlannerNavHost(nav, Modifier.fillMaxSize())
-                    ReminderBalloonHost(
-                        alerts = alerts,
-                        onOpen = { nav.navigate(CalendarRoutes.day(it.start.toLocalDate(), it.event.id)) },
-                        modifier = Modifier.align(Alignment.BottomStart),
-                    )
+                Column(Modifier.fillMaxSize()) {
+                    Box(
+                        Modifier
+                            .weight(1f)
+                            .windowInsetsPadding(
+                                WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+                            ),
+                    ) {
+                        PlannerNavHost(nav, Modifier.fillMaxSize())
+                        ReminderBalloonHost(
+                            alerts = alerts,
+                            onOpen = { nav.navigate(CalendarRoutes.day(it.start.toLocalDate(), it.event.id)) },
+                            modifier = Modifier.align(Alignment.BottomStart),
+                        )
+                    }
+                    PlannerTaskbar(nav)
                 }
-                PlannerTaskbar(nav)
             }
         }
     }

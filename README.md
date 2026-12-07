@@ -56,4 +56,24 @@ A task and an event can be linked one-to-one through a nullable, unique `events.
 (`ON DELETE SET NULL`). Linking either side to something new releases its previous partner;
 deleting either side only removes the link.
 
+## Settings
+
+Styled like a classic control panel: a task pane of section links (Appearance, Calendar, Tasks,
+Notifications, About) beside a page of grouped options; on narrow screens the links wrap above
+the page. Options: theme (Aero, Basic Dark, follow system), glass tint, first day of week,
+default reminder, show completed tasks, and notification / exact-alarm status with shortcuts
+to the system settings.
+
+## Device calendars (optional)
+
+Off by default. Turning on *Show device calendars* asks for `READ_CALENDAR` and then shows
+events from the phone's visible calendars (via `CalendarContract.Instances`) read-only next to
+Planner's own. Tapping one opens it in the system calendar app. Planner never writes to them,
+and they have no reminders or task links.
+
+## Performance
+
+Real blur behind glass needs API 31+, and is skipped on devices that report low RAM
+(`ActivityManager.isLowRamDevice`). There, glass falls back to a translucent tinted gradient.
+
 Fonts: Noto Sans, bundled under the SIL Open Font License (`licenses/NotoSans-OFL.txt`).

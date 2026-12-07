@@ -41,7 +41,12 @@ data class Event(
     val linkedTaskId: Long? = null,
     val createdAt: Instant = Instant.EPOCH,
     val updatedAt: Instant = Instant.EPOCH,
+    /** Set for read-only occurrences read from the device's calendars (not stored by Planner). */
+    val external: ExternalRef? = null,
 )
+
+/** Where a device-calendar occurrence came from, so it can be opened in the system calendar app. */
+data class ExternalRef(val eventId: Long, val calendarName: String, val beginMillis: Long, val endMillis: Long)
 
 /** Preset event colors (ARGB). Names for accessibility live in strings.xml in the same order. */
 object EventColors {

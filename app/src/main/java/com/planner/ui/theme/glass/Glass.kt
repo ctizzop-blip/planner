@@ -48,7 +48,9 @@ fun GlassBackground(
 ) {
     val colors = AeroTheme.colors
     val backdrop = LocalDesktopBackdrop.current
-    val useBlur = blurBackdrop && backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+    // Low-RAM devices skip the blur (an offscreen layer per glass surface) and use the plain fallback.
+    val lowRam = LocalLowRamDevice.current
+    val useBlur = blurBackdrop && !lowRam && backdrop != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     var origin by remember { mutableStateOf(Offset.Zero) }
     val blurPx = with(LocalDensity.current) { GlassLayers.BLUR_RADIUS_DP * density }
     Box(modifier.onGloballyPositioned { origin = it.positionInRoot() }) {
@@ -125,3 +127,6 @@ fun compositeGlass(colors: AeroColors, tint: Color, backdrop: Color, glossAlpha:
     c = over(Color.White.copy(alpha = glossAlpha), c)
     return c
 }
+
+/** True on devices Android flags as low-RAM; glass then skips the backdrop blur. */
+val LocalLowRamDevice = androidx.compose.runtime.staticCompositionLocalOf { false }
