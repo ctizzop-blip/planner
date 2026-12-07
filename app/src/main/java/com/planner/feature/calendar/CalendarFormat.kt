@@ -17,14 +17,17 @@ object CalendarRoutes {
     const val HIGHLIGHT_ARG = "highlight"
     const val EVENT_ARG = "eventId"
     const val HOUR_ARG = "hour"
+    const val TASK_ARG = "taskId"
 
     const val DAY = "calendar/day/{$DATE_ARG}?$HIGHLIGHT_ARG={$HIGHLIGHT_ARG}"
-    const val EVENT = "calendar/event/{$EVENT_ARG}?$DATE_ARG={$DATE_ARG}&$HOUR_ARG={$HOUR_ARG}"
+    const val EVENT = "calendar/event/{$EVENT_ARG}?$DATE_ARG={$DATE_ARG}&$HOUR_ARG={$HOUR_ARG}&$TASK_ARG={$TASK_ARG}"
     const val DAY_DEEP_LINK = "planner://calendar/day/{$DATE_ARG}?$HIGHLIGHT_ARG={$HIGHLIGHT_ARG}"
 
     fun day(date: LocalDate, highlight: Long = -1L) = "calendar/day/$date?$HIGHLIGHT_ARG=$highlight"
     fun event(id: Long) = "calendar/event/$id"
     fun newEvent(date: LocalDate, hour: Int = -1) = "calendar/event/0?$DATE_ARG=$date&$HOUR_ARG=$hour"
+    /** New event prefilled from (and linked to) a task. */
+    fun newEventForTask(taskId: Long) = "calendar/event/0?$TASK_ARG=$taskId"
     fun dayDeepLink(date: LocalDate, highlight: Long) = "planner://calendar/day/$date?$HIGHLIGHT_ARG=$highlight"
 }
 

@@ -14,6 +14,6 @@ enum class TopLevel(val route: String, @StringRes val label: Int, val icon: () -
 
 object Routes {
     const val GALLERY = "settings/gallery"
-    const val QUADRANT = "tasks/quadrant/{quadrant}"
-    fun quadrant(name: String) = "tasks/quadrant/$name"
+    const val QUADRANT = "tasks/quadrant/{quadrant}?edit={edit}"
+    fun quadrant(name: String, editTaskId: Long = -1L) = "tasks/quadrant/$name?edit=$editTaskId"
 }

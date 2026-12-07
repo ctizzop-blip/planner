@@ -56,6 +56,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planner.R
 import com.planner.domain.calendar.Occurrence
+import com.planner.domain.tasks.Task
 import com.planner.ui.shell.ScreenWindow
 import com.planner.ui.theme.AeroShapes
 import com.planner.ui.theme.AeroTheme
@@ -78,6 +79,7 @@ class CalendarCallbacks(
     val openDay: (LocalDate) -> Unit,
     val newEvent: (LocalDate) -> Unit,
     val openEvent: (Long) -> Unit,
+    val openTask: (Task) -> Unit = {},
 )
 
 @Composable
@@ -85,6 +87,7 @@ fun CalendarScreen(
     onOpenDay: (LocalDate) -> Unit,
     onNewEvent: (LocalDate) -> Unit,
     onOpenEvent: (Long) -> Unit,
+    onOpenTask: (Task) -> Unit,
     viewModel: CalendarViewModel = hiltViewModel(),
     permissions: ReminderPermissionViewModel = hiltViewModel(),
 ) {
@@ -100,6 +103,7 @@ fun CalendarScreen(
             openDay = onOpenDay,
             newEvent = onNewEvent,
             openEvent = onOpenEvent,
+            openTask = onOpenTask,
         )
     }
     CalendarContent(state, callbacks) {
@@ -139,7 +143,13 @@ fun CalendarContent(state: CalendarUiState, callbacks: CalendarCallbacks, banner
                     }
                 }
                 items(state.agenda, key = { "o_${it.event.id}_${it.index}" }) { o ->
-                    AgendaRow(o, state.selected, onClick = { callbacks.openEvent(o.event.id) })
+                    AgendaRow(
+                        o,
+                        state.selected,
+                        onClick = { callbacks.openEvent(o.event.id) },
+                        linkedTask = o.event.linkedTaskId?.let(state.linkedTasks::get),
+                        onOpenTask = callbacks.openTask,
+                    )
                 }
                 item(key = "bottom") { Spacer(Modifier.height(16.dp)) }
             }
@@ -348,7 +358,14 @@ private fun AgendaHeader(state: CalendarUiState, callbacks: CalendarCallbacks) {
 }
 
 @Composable
-fun AgendaRow(o: Occurrence, day: LocalDate, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AgendaRow(
+    o: Occurrence,
+    day: LocalDate,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    linkedTask: Task? = null,
+    onOpenTask: (Task) -> Unit = {},
+) {
     val context = LocalContext.current
     val colors = AeroTheme.colors
     val time = formatOnDay(context, o, day)
@@ -356,17 +373,40 @@ fun AgendaRow(o: Occurrence, day: LocalDate, onClick: () -> Unit, modifier: Modi
         Box(Modifier.size(width = 5.dp, height = 36.dp).clip(AeroShapes.Small).background(Color(o.event.color)))
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(
-                o.event.title.ifBlank { stringResource(R.string.event_untitled) },
-                style = AeroTheme.typography.bodyStrong,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (linkedTask?.completed == true) {
+                    Icon(AeroIcons.Check, stringResource(R.string.cd_task_done), Modifier.size(14.dp), tint = DoneGreen(colors.isDark))
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    o.event.title.ifBlank { stringResource(R.string.event_untitled) },
+                    style = AeroTheme.typography.bodyStrong,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             val sub = if (o.event.location.isBlank()) time else stringResource(R.string.event_time_location, time, o.event.location)
             Text(sub, style = AeroTheme.typography.small, color = colors.textSecondary, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (o.event.reminders.isNotEmpty()) {
             Icon(AeroIcons.Bell, stringResource(R.string.cd_has_reminder), Modifier.size(16.dp), tint = Color.Unspecified)
         }
+        if (linkedTask != null) {
+            val label = stringResource(R.string.cd_open_linked_task_named, linkedTask.title)
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(AeroShapes.Control)
+                    .clickable(role = Role.Button) { onOpenTask(linkedTask) }
+                    .semantics { contentDescription = label }
+                    .testTag("agenda_link_${o.event.id}"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(AeroIcons.Link, null, Modifier.size(16.dp), tint = colors.accent)
+            }
+        }
     }
 }
+
+/** Checkmark green for completed linked tasks (≥ 3:1 against the list background in both themes). */
+fun DoneGreen(dark: Boolean): Color = if (dark) Color(0xFF7BD389) else Color(0xFF2E7D32)

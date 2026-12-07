@@ -50,6 +50,8 @@ import com.planner.R
 import com.planner.domain.calendar.EventColors
 import com.planner.domain.calendar.ReminderTimes
 import com.planner.domain.calendar.Repeat
+import com.planner.domain.tasks.Task
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.planner.ui.shell.ScreenWindow
 import com.planner.ui.theme.AeroTheme
 import com.planner.ui.theme.components.AeroCheckbox
@@ -78,8 +80,13 @@ object EditorTags {
 }
 
 @Composable
-fun EventEditorScreen(onClose: () -> Unit, viewModel: EventEditorViewModel = hiltViewModel()) {
+fun EventEditorScreen(
+    onClose: () -> Unit,
+    onOpenTask: (Task) -> Unit,
+    viewModel: EventEditorViewModel = hiltViewModel(),
+) {
     LaunchedEffect(viewModel.finished, viewModel.missing) { if (viewModel.finished || viewModel.missing) onClose() }
+    val tasks by viewModel.tasks.collectAsStateWithLifecycle()
     val draft = viewModel.draft ?: return
     EventEditorContent(
         draft = draft,
@@ -88,6 +95,13 @@ fun EventEditorScreen(onClose: () -> Unit, viewModel: EventEditorViewModel = hil
         onSave = viewModel::save,
         onDelete = viewModel::delete,
         onCancel = onClose,
+        tasks = tasks,
+        eventId = viewModel.eventId,
+        linkCallbacks = TaskLinkCallbacks(
+            createTask = viewModel::createTaskAndLink,
+            setTaskCompleted = viewModel::setTaskCompleted,
+            openTask = onOpenTask,
+        ),
     )
 }
 
@@ -100,6 +114,9 @@ fun EventEditorContent(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onCancel: () -> Unit,
+    tasks: List<Task> = emptyList(),
+    eventId: Long = 0L,
+    linkCallbacks: TaskLinkCallbacks = TaskLinkCallbacks(),
 ) {
     val colors = AeroTheme.colors
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
@@ -184,6 +201,9 @@ fun EventEditorContent(
                 Spacer(Modifier.height(12.dp))
                 FieldLabel(stringResource(R.string.event_field_reminders))
                 RemindersEditor(draft)
+                Spacer(Modifier.height(12.dp))
+                FieldLabel(stringResource(R.string.event_field_linked_task))
+                LinkedTaskSection(draft, eventId, tasks, firstDayOfWeek, linkCallbacks)
                 Spacer(Modifier.height(12.dp))
                 FieldLabel(stringResource(R.string.event_field_notes))
                 AeroTextField(draft.notes, Modifier.fillMaxWidth(), singleLine = false, minLines = 3, contentDescription = stringResource(R.string.event_field_notes))

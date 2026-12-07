@@ -51,7 +51,8 @@ class TaskDraft(private val original: Task?, defaultQuadrant: Quadrant, zone: Zo
     )
     var completed by mutableStateOf(original?.completed ?: false)
 
-    val isNew get() = original == null
+    /** A task with id 0 is a prefilled new task (e.g. created from an event). */
+    val isNew get() = original == null || original.id == 0L
     val isValid get() = title.text.isNotBlank()
 
     /**

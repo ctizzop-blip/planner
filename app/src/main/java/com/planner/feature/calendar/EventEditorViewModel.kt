@@ -7,6 +7,11 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.planner.data.repo.EventRepository
+import com.planner.data.repo.TaskRepository
+import com.planner.domain.tasks.Task
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import com.planner.data.settings.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.first
@@ -20,14 +25,20 @@ import javax.inject.Inject
 @HiltViewModel
 class EventEditorViewModel @Inject constructor(
     private val repository: EventRepository,
+    private val taskRepository: TaskRepository,
     settings: SettingsRepository,
     private val clock: Clock,
     saved: SavedStateHandle,
 ) : ViewModel() {
-    private val eventId: Long = saved.get<Long>(CalendarRoutes.EVENT_ARG) ?: 0L
+    val eventId: Long = saved.get<Long>(CalendarRoutes.EVENT_ARG) ?: 0L
     private val date: LocalDate = saved.get<String>(CalendarRoutes.DATE_ARG)
         ?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now(clock)
     private val hour: Int? = saved.get<Int>(CalendarRoutes.HOUR_ARG)?.takeIf { it in 0..23 }
+    private val fromTaskId: Long? = saved.get<Long>(CalendarRoutes.TASK_ARG)?.takeIf { it > 0 }
+
+    /** All tasks: to show the linked one and to pick a task to link. */
+    val tasks: StateFlow<List<Task>> = taskRepository.observeTasks()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Null while loading. */
     var draft: EventDraft? by mutableStateOf(null)
@@ -47,7 +58,7 @@ class EventEditorViewModel @Inject constructor(
             firstDayOfWeek = prefs.firstDayOfWeek
             val existing = if (eventId != 0L) repository.get(eventId) else null
             if (eventId != 0L && existing == null) { missing = true; return@launch }
-            draft = EventDraft(
+            val created = EventDraft(
                 existing,
                 EventDraft.Defaults(
                     date = date,
@@ -57,6 +68,10 @@ class EventEditorViewModel @Inject constructor(
                     now = LocalDateTime.now(clock),
                 ),
             )
+            if (existing == null && fromTaskId != null) {
+                taskRepository.observeTask(fromTaskId).first()?.let(created::prefillFrom)
+            }
+            draft = created
         }
     }
 
@@ -68,6 +83,18 @@ class EventEditorViewModel @Inject constructor(
             repository.save(event)
             finished = true
         }
+    }
+
+    /** "Link task ▸ New task…": saves the task now and links it to this event when the event is saved. */
+    fun createTaskAndLink(task: Task) {
+        viewModelScope.launch {
+            val id = taskRepository.save(task)
+            draft?.linkedTaskId = id
+        }
+    }
+
+    fun setTaskCompleted(task: Task, completed: Boolean) {
+        viewModelScope.launch { taskRepository.setCompleted(task.id, completed) }
     }
 
     fun delete() {

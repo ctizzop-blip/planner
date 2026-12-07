@@ -1,6 +1,7 @@
 package com.planner.feature.calendar
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -55,6 +56,8 @@ class EventDraft(private val original: Event?, defaults: Defaults) {
     var repeat by mutableStateOf(original?.repeat ?: Repeat.NONE)
     var color by mutableStateOf(original?.color ?: EventColors.DEFAULT)
     val reminders = mutableStateListOf<Int>()
+    /** The linked task's id, applied when the event is saved. */
+    var linkedTaskId: Long? by mutableStateOf(original?.linkedTaskId)
 
     init {
         when (val t = original?.time) {
@@ -94,6 +97,28 @@ class EventDraft(private val original: Event?, defaults: Defaults) {
         endDate = newEnd.toLocalDate(); endTime = newEnd.toLocalTime()
     }
 
+    /**
+     * Prefills a new event from a task: title, notes and due date. A timed due becomes a one-hour
+     * event at that time; a date-only due becomes an all-day event. Links the task.
+     */
+    fun prefillFrom(task: com.planner.domain.tasks.Task) {
+        title.setTextAndPlaceCursorAtEnd(task.title)
+        notes.setTextAndPlaceCursorAtEnd(task.notes)
+        task.due?.let { due ->
+            val local = due.at.atZone(zone)
+            if (due.hasTime) {
+                allDay = false
+                startDate = local.toLocalDate(); startTime = local.toLocalTime().withSecond(0).withNano(0)
+                val end = LocalDateTime.of(startDate, startTime).plusHours(1)
+                endDate = end.toLocalDate(); endTime = end.toLocalTime()
+            } else {
+                allDay = true
+                startDate = due.at.atZone(due.zone).toLocalDate(); endDate = startDate
+            }
+        }
+        linkedTaskId = task.id
+    }
+
     fun addReminder(minutes: Int) {
         if (minutes !in reminders) { reminders += minutes; reminders.sort() }
     }
@@ -109,6 +134,7 @@ class EventDraft(private val original: Event?, defaults: Defaults) {
             repeat = repeat,
             color = color,
             reminders = reminders.toList().distinct().sorted(),
+            linkedTaskId = linkedTaskId,
         )
     }
 }

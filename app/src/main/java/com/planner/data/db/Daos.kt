@@ -61,6 +61,14 @@ interface EventLinkDao {
     @Query("UPDATE events SET linkedTaskId = :taskId WHERE id = :eventId AND linkedTaskId IS NULL")
     suspend fun linkIfFree(eventId: Long, taskId: Long): Int
 
+    /** Points [eventId] at [taskId] (or clears it with null). */
+    @Query("UPDATE events SET linkedTaskId = :taskId, updatedAt = :now WHERE id = :eventId")
+    suspend fun setLink(eventId: Long, taskId: Long?, now: Long): Int
+
+    /** Frees [taskId] from whichever event other than [exceptEventId] links to it (links are one-to-one). */
+    @Query("UPDATE events SET linkedTaskId = NULL, updatedAt = :now WHERE linkedTaskId = :taskId AND id != :exceptEventId")
+    suspend fun releaseTask(taskId: Long, exceptEventId: Long, now: Long)
+
     @Insert
     suspend fun insertEvent(event: EventEntity): Long
 

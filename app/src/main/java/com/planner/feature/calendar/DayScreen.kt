@@ -53,6 +53,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.planner.R
 import com.planner.data.repo.EventRepository
+import com.planner.data.repo.TaskRepository
 import com.planner.domain.calendar.Occurrence
 import com.planner.domain.calendar.Recurrence
 import com.planner.domain.calendar.TimelineBlock
@@ -85,12 +86,15 @@ data class DayUiState(
     val blocks: List<TimelineBlock> = emptyList(),
     /** Event to glow and scroll to (from a notification), or -1. */
     val highlight: Long = -1L,
+    /** Ids of completed tasks that are linked to events (their events show a checkmark). */
+    val doneTaskIds: Set<Long> = emptySet(),
     val loaded: Boolean = false,
 )
 
 @HiltViewModel
 class DayViewModel @Inject constructor(
     repository: EventRepository,
+    tasks: TaskRepository,
     private val clock: Clock,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
@@ -99,7 +103,12 @@ class DayViewModel @Inject constructor(
     private val dateFlow = saved.getStateFlow(KEY_DATE, initial.toEpochDay())
     private val highlight: Long = saved.get<Long>(CalendarRoutes.HIGHLIGHT_ARG) ?: -1L
 
-    val state: StateFlow<DayUiState> = combine(repository.observeEvents(), dateFlow, minuteTicker(clock)) { events, day, now ->
+    val state: StateFlow<DayUiState> = combine(
+        repository.observeEvents(),
+        dateFlow,
+        minuteTicker(clock),
+        tasks.observeTasks(),
+    ) { events, day, now, allTasks ->
         val date = LocalDate.ofEpochDay(day)
         val occurrences = Recurrence.on(events, date, clock.zone)
         DayUiState(
@@ -110,6 +119,7 @@ class DayViewModel @Inject constructor(
             allDay = occurrences.filter { it.allDay },
             blocks = TimelineLayout.layout(occurrences, date),
             highlight = highlight,
+            doneTaskIds = allTasks.filter { it.completed }.mapTo(HashSet()) { it.id },
             loaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DayUiState(initial, LocalDate.now(clock), clock.instant()))
@@ -176,7 +186,11 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        state.allDay.forEach { o -> AllDayChip(o, highlighted = o.event.id == state.highlight) { callbacks.openEvent(o.event.id) } }
+                        state.allDay.forEach { o ->
+                            AllDayChip(o, highlighted = o.event.id == state.highlight, done = o.event.linkedTaskId in state.doneTaskIds) {
+                                callbacks.openEvent(o.event.id)
+                            }
+                        }
                     }
                 }
             }
@@ -186,7 +200,7 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
 }
 
 @Composable
-private fun AllDayChip(o: Occurrence, highlighted: Boolean, onClick: () -> Unit) {
+private fun AllDayChip(o: Occurrence, highlighted: Boolean, done: Boolean, onClick: () -> Unit) {
     val colors = AeroTheme.colors
     val c = Color(o.event.color)
     Box(
@@ -198,13 +212,16 @@ private fun AllDayChip(o: Occurrence, highlighted: Boolean, onClick: () -> Unit)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
-        Text(
-            o.event.title.ifBlank { stringResource(R.string.event_untitled) },
-            color = eventText(colors),
-            style = AeroTheme.typography.small,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            LinkMarks(linked = o.event.linkedTaskId != null, done = done)
+            Text(
+                o.event.title.ifBlank { stringResource(R.string.event_untitled) },
+                color = eventText(colors),
+                style = AeroTheme.typography.small,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 
@@ -271,6 +288,7 @@ private fun Timeline(state: DayUiState, callbacks: DayCallbacks, modifier: Modif
                     block = b,
                     timeText = formatOnDay(context, b.occurrence, state.date),
                     highlighted = b.occurrence.event.id == state.highlight,
+                    done = b.occurrence.event.linkedTaskId in state.doneTaskIds,
                     onClick = { callbacks.openEvent(b.occurrence.event.id) },
                     modifier = Modifier
                         .offset { IntOffset((Gutter + colWidth * b.column).roundToPx() + 2, top.roundToPx()) }
@@ -298,11 +316,12 @@ private fun Timeline(state: DayUiState, callbacks: DayCallbacks, modifier: Modif
 }
 
 @Composable
-private fun EventBlock(block: TimelineBlock, timeText: String, highlighted: Boolean, onClick: () -> Unit, modifier: Modifier) {
+private fun EventBlock(block: TimelineBlock, timeText: String, highlighted: Boolean, done: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val colors = AeroTheme.colors
     val event = block.occurrence.event
     val c = Color(event.color)
     val title = event.title.ifBlank { stringResource(R.string.event_untitled) }
+    val doneLabel = stringResource(R.string.cd_task_done)
     Box(
         modifier
             .drawBehind {
@@ -323,15 +342,31 @@ private fun EventBlock(block: TimelineBlock, timeText: String, highlighted: Bool
             }
             .clip(AeroShapes.Control)
             .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "$title, $timeText" }
+            .semantics { contentDescription = listOfNotNull(title, timeText, doneLabel.takeIf { done }).joinToString(", ") }
             .testTag(DayTags.block(event.id, block.occurrence.index))
             .padding(start = 8.dp, end = 4.dp, top = 2.dp),
     ) {
         Column {
-            Text(title, style = AeroTheme.typography.small.copy(fontWeight = AeroTheme.typography.bodyStrong.fontWeight), color = eventText(colors), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                LinkMarks(linked = event.linkedTaskId != null, done = done)
+                Text(title, style = AeroTheme.typography.small.copy(fontWeight = AeroTheme.typography.bodyStrong.fontWeight), color = eventText(colors), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
             if (block.endMinute - block.startMinute >= 45) {
                 Text(timeText, style = AeroTheme.typography.small, color = eventText(colors), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
+    }
+}
+
+/** Small chain-link and checkmark glyphs before an event title (decorative; described by the parent). */
+@Composable
+private fun LinkMarks(linked: Boolean, done: Boolean) {
+    val colors = AeroTheme.colors
+    if (done) {
+        Icon(AeroIcons.Check, null, Modifier.size(12.dp), tint = if (colors.isDark) DoneGreen(true) else Color(0xFF1B5E20))
+        Spacer(Modifier.width(3.dp))
+    } else if (linked) {
+        Icon(AeroIcons.Link, null, Modifier.size(12.dp), tint = eventText(colors))
+        Spacer(Modifier.width(3.dp))
     }
 }

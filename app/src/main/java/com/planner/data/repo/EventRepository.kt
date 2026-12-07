@@ -41,6 +41,8 @@ class RoomEventRepository @Inject constructor(
         val removed = ArrayList<Long>()
         val id = db.withTransaction {
             val existing = if (event.id == 0L) null else events.get(event.id)
+            // A task links to at most one event: take it over from any other event first.
+            event.linkedTaskId?.let { db.eventLinkDao().releaseTask(it, exceptEventId = event.id, now = now) }
             val id = if (existing == null) {
                 events.insert(event.copy(id = 0).toEntity(createdAt = now, updatedAt = now))
             } else {

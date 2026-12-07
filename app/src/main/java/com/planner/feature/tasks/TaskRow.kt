@@ -59,7 +59,11 @@ interface TaskActions {
     fun setCompleted(task: Task, completed: Boolean)
     fun moveTo(task: Task, quadrant: Quadrant)
     fun delete(task: Task)
-    fun addToCalendar(task: Task)
+    /** Opens the event editor prefilled from the task; the new event is linked to it. */
+    fun newEventFromTask(task: Task)
+    /** Lets the user pick an existing event to link. */
+    fun linkExistingEvent(task: Task)
+    fun unlinkEvent(task: Task)
     fun openLinkedEvent(task: Task)
 }
 
@@ -89,6 +93,10 @@ fun TaskRow(
     val moveLabels = Quadrant.entries.associateWith { stringResource(R.string.task_move_to_named, stringResource(it.titleRes)) }
     val completeLabel = stringResource(if (task.completed) R.string.menu_mark_incomplete else R.string.menu_complete)
     val deleteLabel = stringResource(R.string.menu_delete)
+    val newEventLabel = stringResource(R.string.menu_new_event_from_task)
+    val linkEventLabel = stringResource(R.string.menu_link_existing_event)
+    val openEventLabel = stringResource(R.string.cd_open_linked_event)
+    val unlinkLabel = stringResource(R.string.menu_unlink_event)
 
     Box(modifier) {
         Row(
@@ -105,6 +113,13 @@ fun TaskRow(
                         add(CustomAccessibilityAction(completeLabel) { actions.setCompleted(currentTask, !currentTask.completed); true })
                         Quadrant.entries.filter { it != task.quadrant }.forEach { q ->
                             add(CustomAccessibilityAction(moveLabels.getValue(q)) { actions.moveTo(currentTask, q); true })
+                        }
+                        if (task.linkedEventId == null) {
+                            add(CustomAccessibilityAction(newEventLabel) { actions.newEventFromTask(currentTask); true })
+                            add(CustomAccessibilityAction(linkEventLabel) { actions.linkExistingEvent(currentTask); true })
+                        } else {
+                            add(CustomAccessibilityAction(openEventLabel) { actions.openLinkedEvent(currentTask); true })
+                            add(CustomAccessibilityAction(unlinkLabel) { actions.unlinkEvent(currentTask); true })
                         }
                         add(CustomAccessibilityAction(deleteLabel) { actions.delete(currentTask); true })
                     }
@@ -191,7 +206,21 @@ fun taskMenu(task: Task, actions: TaskActions): List<MenuEntry> {
         ),
         MenuEntry.Item(stringResource(R.string.menu_edit), onClick = { actions.open(task) }, icon = AeroIcons.Edit),
         MenuEntry.Item(stringResource(R.string.menu_move_to), submenu = moveItems),
-        MenuEntry.Item(stringResource(R.string.menu_add_to_calendar), onClick = { actions.addToCalendar(task) }, icon = AeroIcons.Calendar, enabled = false),
+        if (task.linkedEventId == null) {
+            MenuEntry.Item(
+                stringResource(R.string.menu_add_to_calendar),
+                icon = AeroIcons.Calendar,
+                submenu = listOf(
+                    MenuEntry.Item(stringResource(R.string.menu_new_event_from_task), onClick = { actions.newEventFromTask(task) }),
+                    MenuEntry.Item(stringResource(R.string.menu_link_existing_event), onClick = { actions.linkExistingEvent(task) }),
+                ),
+            )
+        } else {
+            MenuEntry.Item(stringResource(R.string.cd_open_linked_event), onClick = { actions.openLinkedEvent(task) }, icon = AeroIcons.Calendar)
+        },
+        *listOfNotNull(
+            task.linkedEventId?.let { MenuEntry.Item(stringResource(R.string.menu_unlink_event), onClick = { actions.unlinkEvent(task) }, icon = AeroIcons.Link) },
+        ).toTypedArray(),
         MenuEntry.Separator,
         MenuEntry.Item(stringResource(R.string.menu_delete), onClick = { actions.delete(task) }, icon = AeroIcons.Delete),
     )

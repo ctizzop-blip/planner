@@ -243,4 +243,27 @@
     <string name="permission_turn_on">Turn on</string>
     <string name="permission_exact_off">Exact alarms are not allowed, so reminders may arrive a few minutes late.</string>
     <string name="permission_allow">Allow</string>
+
+    <!-- Task ↔ event links -->
+    <string name="menu_new_event_from_task">New event…</string>
+    <string name="menu_link_existing_event">Link to existing event…</string>
+    <string name="menu_unlink_event">Unlink from event</string>
+    <string name="link_event_title">Link to event</string>
+    <string name="link_event_prompt">Choose an event for “%1$s”.</string>
+    <string name="link_event_none">There are no events yet. Use “New event…” instead.</string>
+    <string name="link_event_repeats">Repeats</string>
+    <string name="link_event_past">Past</string>
+    <string name="link_event_taken">Linked to another task</string>
+    <string name="event_field_linked_task">Linked task</string>
+    <string name="link_task">Link task</string>
+    <string name="link_task_existing">Existing task…</string>
+    <string name="link_task_new">New task…</string>
+    <string name="link_task_title">Link a task</string>
+    <string name="link_task_none">There are no tasks yet. Use “New task…” instead.</string>
+    <string name="link_task_taken">Linked to another event</string>
+    <string name="link_unlink">Unlink</string>
+    <string name="cd_linked_task">Linked task</string>
+    <string name="cd_open_linked_task">Open linked task</string>
+    <string name="cd_open_linked_task_named">Open linked task: %1$s</string>
+    <string name="cd_task_done">Linked task completed</string>
 </resources>

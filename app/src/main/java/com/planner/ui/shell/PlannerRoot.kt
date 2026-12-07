@@ -44,6 +44,8 @@ import com.planner.feature.settings.SettingsScreen
 import com.planner.feature.tasks.MatrixScreen
 import com.planner.feature.tasks.QuadrantListScreen
 import com.planner.feature.tasks.TasksViewModel
+import com.planner.feature.tasks.TaskNavigation
+import com.planner.domain.tasks.Task
 import com.planner.ui.theme.AeroTheme
 import com.planner.ui.theme.anim.AeroTransitions
 import com.planner.ui.theme.components.AeroTaskbar
@@ -94,6 +96,13 @@ fun PlannerRoot(
 
 @Composable
 private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
+    // Link badges: an event's task opens in its quadrant's list with the editor; a task's event opens in the event editor.
+    val openTask: (Task) -> Unit = { nav.navigate(Routes.quadrant(it.quadrant.name, it.id)) }
+    val taskNav = TaskNavigation(
+        openQuadrant = { q -> nav.navigate(Routes.quadrant(q.name)) },
+        newEventFromTask = { nav.navigate(CalendarRoutes.newEventForTask(it.id)) },
+        openEvent = { nav.navigate(CalendarRoutes.event(it)) },
+    )
     NavHost(
         navController = nav,
         startDestination = TopLevel.CALENDAR.route,
@@ -108,6 +117,7 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
                 onOpenDay = { nav.navigate(CalendarRoutes.day(it)) },
                 onNewEvent = { nav.navigate(CalendarRoutes.newEvent(it)) },
                 onOpenEvent = { nav.navigate(CalendarRoutes.event(it)) },
+                onOpenTask = openTask,
             )
         }
         composable(
@@ -130,15 +140,17 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
                 navArgument(CalendarRoutes.EVENT_ARG) { type = NavType.LongType },
                 navArgument(CalendarRoutes.DATE_ARG) { type = NavType.StringType; nullable = true; defaultValue = null },
                 navArgument(CalendarRoutes.HOUR_ARG) { type = NavType.IntType; defaultValue = -1 },
+                navArgument(CalendarRoutes.TASK_ARG) { type = NavType.LongType; defaultValue = -1L },
             ),
-        ) { EventEditorScreen(onClose = { nav.popBackStack() }) }
-        composable(TopLevel.TASKS.route) {
-            MatrixScreen(onOpenQuadrant = { q -> nav.navigate(Routes.quadrant(q.name)) })
-        }
+        ) { EventEditorScreen(onClose = { nav.popBackStack() }, onOpenTask = openTask) }
+        composable(TopLevel.TASKS.route) { MatrixScreen(taskNav) }
         composable(
             Routes.QUADRANT,
-            arguments = listOf(navArgument(TasksViewModel.QUADRANT_ARG) { type = NavType.StringType }),
-        ) { QuadrantListScreen(onClose = { nav.popBackStack() }) }
+            arguments = listOf(
+                navArgument(TasksViewModel.QUADRANT_ARG) { type = NavType.StringType },
+                navArgument(TasksViewModel.EDIT_ARG) { type = NavType.LongType; defaultValue = -1L },
+            ),
+        ) { QuadrantListScreen(onClose = { nav.popBackStack() }, nav = taskNav) }
         composable(TopLevel.CALCULATOR.route) { CalculatorScreen() }
         composable(TopLevel.SETTINGS.route) { SettingsScreen(onOpenGallery = { nav.navigate(Routes.GALLERY) }) }
         composable(Routes.GALLERY) { ComponentGalleryScreen(onClose = { nav.popBackStack() }) }

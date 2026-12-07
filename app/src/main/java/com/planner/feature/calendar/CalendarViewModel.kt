@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.planner.data.repo.EventRepository
+import com.planner.data.repo.TaskRepository
+import com.planner.domain.tasks.Task
 import com.planner.data.settings.SettingsRepository
 import com.planner.domain.calendar.Event
 import com.planner.domain.calendar.Occurrence
@@ -46,6 +48,8 @@ data class CalendarUiState(
     val agenda: List<Occurrence> = emptyList(),
     /** Whether any event has a reminder (drives the notification permission prompt). */
     val hasReminders: Boolean = false,
+    /** Tasks linked to events, by task id (for link badges and checkmarks). */
+    val linkedTasks: Map<Long, Task> = emptyMap(),
     val loaded: Boolean = false,
 )
 
@@ -75,6 +79,7 @@ fun buildMonth(month: YearMonth, firstDayOfWeek: DayOfWeek, events: List<Event>,
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     repository: EventRepository,
+    tasks: TaskRepository,
     settings: SettingsRepository,
     private val clock: Clock,
     private val saved: SavedStateHandle,
@@ -103,7 +108,9 @@ class CalendarViewModel @Inject constructor(
         settings.settings.map { it.firstDayOfWeek }.distinctUntilChanged(),
         nav,
         today,
-    ) { events, firstDay, n, today ->
+        tasks.observeTasks(),
+    ) { events, firstDay, n, today, allTasks ->
+        val linkedIds = events.mapNotNullTo(HashSet()) { it.linkedTaskId }
         val zone = clock.zone
         CalendarUiState(
             month = n.month,
@@ -115,6 +122,7 @@ class CalendarViewModel @Inject constructor(
             weeks = buildMonth(n.month, firstDay, events, zone),
             agenda = Recurrence.on(events, n.selected, zone),
             hasReminders = events.any { it.reminders.isNotEmpty() },
+            linkedTasks = allTasks.filter { it.id in linkedIds }.associateBy { it.id },
             loaded = true,
         )
     }.stateIn(

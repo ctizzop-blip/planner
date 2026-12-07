@@ -31,6 +31,8 @@ data class TasksUiState(
     val showCompleted: Boolean = true,
     val firstDayOfWeek: DayOfWeek = DayOfWeek.MONDAY,
     val undo: UndoNotice? = null,
+    /** Every task, including completed ones hidden from the lists (for links and pickers). */
+    val all: List<Task> = emptyList(),
     val loaded: Boolean = false,
 )
 
@@ -46,6 +48,9 @@ class TasksViewModel @Inject constructor(
         Quadrant.entries.firstOrNull { it.name == name }
     }
 
+    /** Task to open in the editor when arriving from an event's link (quadrant list only). */
+    val initialEditId: Long? = savedStateHandle.get<Long>(EDIT_ARG)?.takeIf { it > 0 }
+
     private val undo = MutableStateFlow<UndoNotice?>(null)
 
     val state: StateFlow<TasksUiState> = combine(
@@ -59,6 +64,7 @@ class TasksViewModel @Inject constructor(
             showCompleted = prefs.showCompletedTasks,
             firstDayOfWeek = prefs.firstDayOfWeek,
             undo = undoNotice,
+            all = tasks,
             loaded = true,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TasksUiState())
@@ -86,5 +92,6 @@ class TasksViewModel @Inject constructor(
 
     companion object {
         const val QUADRANT_ARG = "quadrant"
+        const val EDIT_ARG = "edit"
     }
 }

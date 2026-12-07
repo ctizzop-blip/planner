@@ -50,4 +50,10 @@ Time handling: timed events store an instant plus the zone they were created in 
 that zone's wall clock (a weekly 09:00 stays at 09:00 across DST). All-day events store plain
 dates, so they show on the same dates in every time zone.
 
+## Task ↔ event links
+
+A task and an event can be linked one-to-one through a nullable, unique `events.linkedTaskId`
+(`ON DELETE SET NULL`). Linking either side to something new releases its previous partner;
+deleting either side only removes the link.
+
 Fonts: Noto Sans, bundled under the SIL Open Font License (`licenses/NotoSans-OFL.txt`).

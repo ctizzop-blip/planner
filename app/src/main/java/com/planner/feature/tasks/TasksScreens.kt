@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -79,9 +80,20 @@ class TasksCallbacks(
     val setShowCompleted: (Boolean) -> Unit,
     val openQuadrant: (Quadrant) -> Unit = {},
     val openLinkedEvent: (Task) -> Unit = {},
+    val newEventFromTask: (Task) -> Unit = {},
+    val linkExistingEvent: (Task) -> Unit = {},
+    val unlinkEvent: (Task) -> Unit = {},
 )
 
-private fun TasksViewModel.callbacks(openQuadrant: (Quadrant) -> Unit = {}) = TasksCallbacks(
+/** Navigation a tasks screen needs from the app shell. */
+class TaskNavigation(
+    val openQuadrant: (Quadrant) -> Unit = {},
+    /** Opens the event editor prefilled from this task. */
+    val newEventFromTask: (Task) -> Unit = {},
+    val openEvent: (Long) -> Unit = {},
+)
+
+private fun TasksViewModel.callbacks(nav: TaskNavigation, links: TaskLinkViewModel, pick: (Task) -> Unit) = TasksCallbacks(
     save = { save(it) },
     setCompleted = { t, c -> setCompleted(t, c) },
     moveTo = { t, q -> moveTo(t, q) },
@@ -89,18 +101,30 @@ private fun TasksViewModel.callbacks(openQuadrant: (Quadrant) -> Unit = {}) = Ta
     undo = { undoDelete() },
     dismissUndo = { dismissUndo(it) },
     setShowCompleted = { setShowCompleted(it) },
-    openQuadrant = openQuadrant,
+    openQuadrant = nav.openQuadrant,
+    openLinkedEvent = { t -> t.linkedEventId?.let(nav.openEvent) },
+    newEventFromTask = nav.newEventFromTask,
+    linkExistingEvent = pick,
+    unlinkEvent = { links.unlink(it.id) },
 )
+
+private fun TasksUiState.allTasks(): List<Task> = all
 
 // ====================================================================== Matrix
 
 @Composable
-fun MatrixScreen(onOpenQuadrant: (Quadrant) -> Unit, viewModel: TasksViewModel = hiltViewModel()) {
+fun MatrixScreen(
+    nav: TaskNavigation,
+    viewModel: TasksViewModel = hiltViewModel(),
+    links: TaskLinkViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val callbacks = remember(viewModel) { viewModel.callbacks(onOpenQuadrant) }
+    var picking by rememberSaveable { mutableStateOf<Long?>(null) }
+    val callbacks = remember(viewModel, links) { viewModel.callbacks(nav, links) { picking = it.id } }
     ScreenWindow(title = stringResource(R.string.tab_tasks), icon = AeroIcons.Tasks) {
         MatrixContent(state, callbacks)
     }
+    EventPickerHost(picking, state.allTasks(), links) { picking = null }
 }
 
 /** Stateless 2×2 matrix with drag and drop, editor dialog and undo bar. */
@@ -225,22 +249,37 @@ private fun CountBadge(count: Int) {
 // ====================================================================== Single quadrant
 
 @Composable
-fun QuadrantListScreen(onClose: () -> Unit, viewModel: TasksViewModel = hiltViewModel()) {
+fun QuadrantListScreen(
+    onClose: () -> Unit,
+    nav: TaskNavigation,
+    viewModel: TasksViewModel = hiltViewModel(),
+    links: TaskLinkViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val quadrant = viewModel.quadrant ?: Quadrant.DO
-    val callbacks = remember(viewModel) { viewModel.callbacks() }
+    var picking by rememberSaveable { mutableStateOf<Long?>(null) }
+    val callbacks = remember(viewModel, links) { viewModel.callbacks(nav, links) { picking = it.id } }
     ScreenWindow(
         title = stringResource(quadrant.titleRes) + " — " + stringResource(quadrant.subtitleRes),
         tint = AeroTheme.colors.glassFor(quadrant.hue),
         onClose = onClose,
     ) {
-        QuadrantListContent(quadrant, state, callbacks)
+        QuadrantListContent(quadrant, state, callbacks, initialEditId = viewModel.initialEditId)
     }
+    EventPickerHost(picking, state.allTasks(), links) { picking = null }
 }
 
+/** [initialEditId]: open the editor for this task once it has loaded (from an event's link badge). */
 @Composable
-fun QuadrantListContent(quadrant: Quadrant, state: TasksUiState, callbacks: TasksCallbacks) {
+fun QuadrantListContent(quadrant: Quadrant, state: TasksUiState, callbacks: TasksCallbacks, initialEditId: Long? = null) {
     var editing by remember { mutableStateOf<EditRequest?>(null) }
+    var initialHandled by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(state.loaded, initialEditId) {
+        if (!initialHandled && state.loaded && initialEditId != null) {
+            initialHandled = true
+            state.allTasks().firstOrNull { it.id == initialEditId }?.let { editing = EditRequest.Existing(it) }
+        }
+    }
     val actions = rememberTaskActions(callbacks) { editing = EditRequest.Existing(it) }
     val tasks = state.byQuadrant[quadrant].orEmpty()
     Box(Modifier.fillMaxSize()) {
@@ -280,7 +319,9 @@ private fun rememberTaskActions(callbacks: TasksCallbacks, onOpen: (Task) -> Uni
             override fun setCompleted(task: Task, completed: Boolean) = callbacks.setCompleted(task, completed)
             override fun moveTo(task: Task, quadrant: Quadrant) = callbacks.moveTo(task, quadrant)
             override fun delete(task: Task) = callbacks.delete(task)
-            override fun addToCalendar(task: Task) = Unit // Phase E
+            override fun newEventFromTask(task: Task) = callbacks.newEventFromTask(task)
+            override fun linkExistingEvent(task: Task) = callbacks.linkExistingEvent(task)
+            override fun unlinkEvent(task: Task) = callbacks.unlinkEvent(task)
             override fun openLinkedEvent(task: Task) = callbacks.openLinkedEvent(task)
         }
     }

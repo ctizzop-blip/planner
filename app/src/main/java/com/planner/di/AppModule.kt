@@ -19,6 +19,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import com.planner.data.repo.EventRepository
+import com.planner.data.repo.LinkRepository
+import com.planner.data.repo.RoomLinkRepository
 import com.planner.data.repo.RoomEventRepository
 import com.planner.reminders.AlarmReminderScheduler
 import com.planner.reminders.ApplicationScope
@@ -67,6 +69,9 @@ abstract class RepositoryModule {
 
     @Binds
     abstract fun bindEventRepository(impl: RoomEventRepository): EventRepository
+
+    @Binds
+    abstract fun bindLinkRepository(impl: RoomLinkRepository): LinkRepository
 
     @Binds
     abstract fun bindReminderScheduler(impl: AlarmReminderScheduler): ReminderScheduler
