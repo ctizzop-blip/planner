@@ -3,6 +3,7 @@ package com.planner
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dagger.hilt.android.testing.HiltAndroidRule
@@ -25,7 +26,7 @@ class AppShellTest {
         compose.onNodeWithContentDescription(str(R.string.tab_calendar)).assertIsSelected()
         compose.onNodeWithContentDescription(str(R.string.tab_tasks)).performClick()
         compose.onNodeWithContentDescription(str(R.string.tab_tasks)).assertIsSelected()
-        compose.onNodeWithText(str(R.string.placeholder_tasks)).assertExists()
+        compose.onNodeWithTag("new_task").assertExists()
         compose.onNodeWithContentDescription(str(R.string.tab_settings)).performClick()
         compose.onNodeWithText(str(R.string.settings_open_gallery)).performClick()
         compose.onNodeWithText(str(R.string.gallery_title)).assertExists()

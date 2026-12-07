@@ -5,6 +5,11 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
+import com.planner.data.db.Migrations
+import com.planner.data.db.PlannerDatabase
+import com.planner.data.repo.RoomTaskRepository
+import com.planner.data.repo.TaskRepository
 import com.planner.data.settings.DataStoreSettingsRepository
 import com.planner.data.settings.SettingsRepository
 import dagger.Binds
@@ -26,6 +31,13 @@ object AppModule {
 
     @Provides
     fun provideClock(): Clock = Clock.systemDefaultZone()
+
+    @Provides
+    @Singleton
+    fun provideDatabase(@ApplicationContext context: Context): PlannerDatabase =
+        Room.databaseBuilder(context, PlannerDatabase::class.java, PlannerDatabase.NAME)
+            .addMigrations(*Migrations.ALL)
+            .build()
 }
 
 @Module
@@ -33,4 +45,7 @@ object AppModule {
 abstract class RepositoryModule {
     @Binds
     abstract fun bindSettingsRepository(impl: DataStoreSettingsRepository): SettingsRepository
+
+    @Binds
+    abstract fun bindTaskRepository(impl: RoomTaskRepository): TaskRepository
 }

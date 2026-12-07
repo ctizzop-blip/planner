@@ -69,6 +69,7 @@ fun AeroWindow(
     onClose: (() -> Unit)? = null,
     highlighted: Boolean = false,
     fillHeight: Boolean = true,
+    blurBackdrop: Boolean = true,
     shadowElevation: Dp = 10.dp,
     bodyColor: Color = AeroTheme.colors.windowBody,
     titleActions: @Composable RowScope.() -> Unit = {},
@@ -92,6 +93,7 @@ fun AeroWindow(
             tint = tint,
             modifier = Modifier.matchParentSize(),
             glossHeight = { titleHeight * 0.55f },
+            blurBackdrop = blurBackdrop,
             cutout = { size ->
                 if (titleHeight == 0) null
                 else Rect(framePx, titleHeight.toFloat(), size.width - framePx, size.height - framePx)

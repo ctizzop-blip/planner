@@ -22,13 +22,17 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.planner.domain.settings.AppSettings
 import com.planner.domain.settings.ThemeMode
 import com.planner.feature.calculator.CalculatorScreen
 import com.planner.feature.calendar.CalendarPlaceholder
 import com.planner.feature.settings.ComponentGalleryScreen
 import com.planner.feature.settings.SettingsScreen
-import com.planner.feature.tasks.TasksPlaceholder
+import com.planner.feature.tasks.MatrixScreen
+import com.planner.feature.tasks.QuadrantListScreen
+import com.planner.feature.tasks.TasksViewModel
 import com.planner.ui.theme.AeroTheme
 import com.planner.ui.theme.anim.AeroTransitions
 import com.planner.ui.theme.components.AeroTaskbar
@@ -72,7 +76,13 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
         popExitTransition = { AeroTransitions.windowExit },
     ) {
         composable(TopLevel.CALENDAR.route) { CalendarPlaceholder() }
-        composable(TopLevel.TASKS.route) { TasksPlaceholder() }
+        composable(TopLevel.TASKS.route) {
+            MatrixScreen(onOpenQuadrant = { q -> nav.navigate(Routes.quadrant(q.name)) })
+        }
+        composable(
+            Routes.QUADRANT,
+            arguments = listOf(navArgument(TasksViewModel.QUADRANT_ARG) { type = NavType.StringType }),
+        ) { QuadrantListScreen(onClose = { nav.popBackStack() }) }
         composable(TopLevel.CALCULATOR.route) { CalculatorScreen() }
         composable(TopLevel.SETTINGS.route) { SettingsScreen(onOpenGallery = { nav.navigate(Routes.GALLERY) }) }
         composable(Routes.GALLERY) { ComponentGalleryScreen(onClose = { nav.popBackStack() }) }

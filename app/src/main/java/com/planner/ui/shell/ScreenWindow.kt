@@ -16,6 +16,7 @@ fun ScreenWindow(
     title: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    tint: androidx.compose.ui.graphics.Color? = null,
     onClose: (() -> Unit)? = null,
     titleActions: @Composable RowScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
@@ -23,6 +24,7 @@ fun ScreenWindow(
     AeroWindow(
         title = title,
         icon = icon,
+        tint = tint ?: com.planner.ui.theme.AeroTheme.colors.glassTint,
         onClose = onClose,
         titleActions = titleActions,
         modifier = modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),

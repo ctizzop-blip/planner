@@ -22,7 +22,6 @@
     <!-- Placeholders (phase A) -->
     <string name="placeholder_heading">Coming soon</string>
     <string name="placeholder_calendar">The month view, agenda and reminders arrive in phase D.</string>
-    <string name="placeholder_tasks">The Eisenhower Matrix arrives in phase C.</string>
 
     <!-- Calculator -->
     <string name="calc_error_divide_by_zero">Cannot divide by zero</string>
@@ -54,11 +53,45 @@
     <string name="quadrant_schedule">Schedule</string>
     <string name="quadrant_delegate">Delegate</string>
     <string name="quadrant_eliminate">Eliminate</string>
+    <string name="quadrant_do_sub">Urgent &amp; important</string>
+    <string name="quadrant_schedule_sub">Not urgent &amp; important</string>
+    <string name="quadrant_delegate_sub">Urgent &amp; not important</string>
+    <string name="quadrant_eliminate_sub">Not urgent &amp; not important</string>
+
+    <!-- Tasks -->
+    <string name="task_new">New task</string>
+    <string name="task_edit">Edit task</string>
+    <string name="task_show_completed">Show completed</string>
+    <string name="task_empty">No tasks</string>
+    <string name="task_open_quadrant">Open all %1$s tasks</string>
+    <plurals name="task_open_count">
+        <item quantity="one">%d open task</item>
+        <item quantity="other">%d open tasks</item>
+    </plurals>
+    <string name="task_deleted">Deleted “%1$s”.</string>
+    <string name="task_delegated_to">Delegated to %1$s</string>
+    <string name="task_move_to_named">Move to %1$s</string>
+    <string name="task_field_title">Title</string>
+    <string name="task_field_quadrant">Quadrant</string>
+    <string name="task_field_due">Due date</string>
+    <string name="task_field_due_date">Due date</string>
+    <string name="task_field_due_time">At a specific time</string>
+    <string name="task_field_delegated">Delegated to</string>
+    <string name="task_field_delegated_hint">Optional</string>
+    <string name="task_field_notes">Notes</string>
+    <string name="task_field_completed">Completed</string>
+    <string name="cd_linked_event">Linked calendar event</string>
+    <string name="cd_open_linked_event">Open linked event</string>
+    <string name="date_picker_title">Choose a date</string>
+    <string name="cd_previous_month">Previous month</string>
+    <string name="cd_next_month">Next month</string>
 
     <!-- Menus -->
     <string name="menu_complete">Complete</string>
     <string name="menu_edit">Edit</string>
     <string name="menu_move_to">Move to</string>
+    <string name="menu_mark_incomplete">Mark as not completed</string>
+    <string name="menu_add_to_calendar">Add to Calendar</string>
     <string name="menu_delete">Delete</string>
 
     <!-- Settings -->

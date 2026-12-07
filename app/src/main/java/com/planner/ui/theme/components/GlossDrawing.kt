@@ -84,3 +84,7 @@ internal fun DrawScope.drawSelection(top: Color, bottom: Color, border: Color, c
         style = Stroke(px),
     )
 }
+
+/** Public entry point for the Explorer selection look, for feature rows with custom gestures. */
+fun DrawScope.drawSelectionPublic(top: Color, bottom: Color, border: Color, corner: Float, alpha: Float) =
+    drawSelection(top, bottom, border, corner, alpha)
