@@ -1,5 +1,8 @@
 package com.planner.feature.settings
 
+import androidx.compose.foundation.horizontalScroll
+import com.planner.ui.theme.LocalCompactHeight
+
 import android.Manifest
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -185,7 +188,7 @@ fun SettingsContent(
                     modifier
                         .background(AeroTheme.colors.contentPane)
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp)
+                        .padding(if (LocalCompactHeight.current) 12.dp else 16.dp)
                         .testTag(SettingsTags.section(section)),
                 ) {
                     when (section) {
@@ -230,7 +233,7 @@ private fun TaskPane(
                 if (vertical) drawLine(colors.panelPaneBorder, Offset(size.width - px / 2, 0f), Offset(size.width - px / 2, size.height), px)
                 else drawLine(colors.panelPaneBorder, Offset(0f, size.height - px / 2), Offset(size.width, size.height - px / 2), px)
             }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = 12.dp, vertical = if (LocalCompactHeight.current && !vertical) 4.dp else 10.dp),
     ) {
         val links = @Composable {
             SettingsSection.entries.forEach { s -> PaneLink(stringResource(s.label), s == selected, Modifier.testTag(SettingsTags.link(s))) { onSelect(s) } }
@@ -242,6 +245,9 @@ private fun TaskPane(
             Spacer(Modifier.height(18.dp))
             Text(stringResource(R.string.settings_see_also), style = AeroTheme.typography.small, color = colors.textSecondary, modifier = Modifier.semantics { heading() })
             PaneLink(stringResource(R.string.settings_system_notifications), false) { callbacks.fixNotifications() }
+        } else if (LocalCompactHeight.current) {
+            // Short window: one scrolling line of links keeps the options page tall.
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) { links() }
         } else {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) { links() }
         }

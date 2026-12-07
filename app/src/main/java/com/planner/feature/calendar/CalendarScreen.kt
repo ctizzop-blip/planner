@@ -1,5 +1,14 @@
 package com.planner.feature.calendar
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.planner.ui.theme.LocalCompactHeight
+
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -118,46 +127,97 @@ fun CalendarScreen(
 
 @Composable
 fun CalendarContent(state: CalendarUiState, callbacks: CalendarCallbacks, banner: @Composable () -> Unit = {}) {
-    ScreenWindow(title = stringResource(R.string.tab_calendar), icon = AeroIcons.Calendar) {
-        Column(Modifier.fillMaxSize()) {
-            banner()
-            LazyColumn(Modifier.fillMaxSize().testTag(CalendarTags.LIST)) {
-                item(key = "toolbar") { CalendarToolbar(state, callbacks) }
-                item(key = "month") {
-                    AnimatedContent(
-                        targetState = state.zoomedOut,
-                        transitionSpec = {
-                            val zoomingOut = targetState
-                            (fadeIn(tween(180)) + scaleIn(tween(220), initialScale = if (zoomingOut) 1.15f else 0.85f))
-                                .togetherWith(fadeOut(tween(120)) + scaleOut(tween(180), targetScale = if (zoomingOut) 0.85f else 1.15f))
-                        },
-                        label = "calendarZoom",
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                    ) { zoomed ->
-                        if (zoomed) YearView(state, callbacks) else MonthView(state, callbacks)
+    val compact = LocalCompactHeight.current
+    ScreenWindow(
+        title = stringResource(R.string.tab_calendar),
+        icon = AeroIcons.Calendar,
+        // Short windows: the toolbar moves into the title bar so the month grid fits.
+        titleActions = { if (compact) CalendarTitleActions(state, callbacks) },
+    ) {
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            // Wide and short (landscape, large square): month and agenda side by side.
+            val twoPane = compact && maxWidth >= 560.dp
+            Column(Modifier.fillMaxSize()) {
+                banner()
+                if (twoPane) {
+                    Row(Modifier.fillMaxSize()) {
+                        LazyColumn(Modifier.weight(1.1f).fillMaxHeight().testTag(CalendarTags.LIST)) {
+                            item(key = "month") { MonthOrYear(state, callbacks, Modifier.padding(top = 6.dp)) }
+                            item(key = "bottom") { Spacer(Modifier.height(8.dp)) }
+                        }
+                        LazyColumn(Modifier.weight(1f).fillMaxHeight()) { agendaItems(state, callbacks) }
+                    }
+                } else {
+                    LazyColumn(Modifier.fillMaxSize().testTag(CalendarTags.LIST)) {
+                        if (!compact) item(key = "toolbar") { CalendarToolbar(state, callbacks) }
+                        item(key = "month") { MonthOrYear(state, callbacks, Modifier.padding(top = if (compact) 4.dp else 0.dp)) }
+                        agendaItems(state, callbacks)
                     }
                 }
-                item(key = "agendaHeader") { AgendaHeader(state, callbacks) }
-                if (state.agenda.isEmpty()) {
-                    item(key = "agendaEmpty") {
-                        Text(
-                            stringResource(R.string.agenda_empty),
-                            color = AeroTheme.colors.textSecondary,
-                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
-                        )
-                    }
-                }
-                items(state.agenda, key = { "o_${it.event.id}_${it.index}" }) { o ->
-                    AgendaRow(
-                        o,
-                        state.selected,
-                        onClick = { callbacks.open(o) },
-                        linkedTask = o.event.linkedTaskId?.let(state.linkedTasks::get),
-                        onOpenTask = callbacks.openTask,
-                    )
-                }
-                item(key = "bottom") { Spacer(Modifier.height(16.dp)) }
             }
+        }
+    }
+}
+
+@Composable
+private fun MonthOrYear(state: CalendarUiState, callbacks: CalendarCallbacks, modifier: Modifier = Modifier) {
+    AnimatedContent(
+        targetState = state.zoomedOut,
+        transitionSpec = {
+            val zoomingOut = targetState
+            (fadeIn(tween(180)) + scaleIn(tween(220), initialScale = if (zoomingOut) 1.15f else 0.85f))
+                .togetherWith(fadeOut(tween(120)) + scaleOut(tween(180), targetScale = if (zoomingOut) 0.85f else 1.15f))
+        },
+        label = "calendarZoom",
+        modifier = modifier.padding(horizontal = 8.dp),
+    ) { zoomed ->
+        if (zoomed) YearView(state, callbacks) else MonthView(state, callbacks)
+    }
+}
+
+private fun LazyListScope.agendaItems(state: CalendarUiState, callbacks: CalendarCallbacks) {
+    item(key = "agendaHeader") { AgendaHeader(state, callbacks) }
+    if (state.agenda.isEmpty()) {
+        item(key = "agendaEmpty") {
+            Text(
+                stringResource(R.string.agenda_empty),
+                color = AeroTheme.colors.textSecondary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            )
+        }
+    }
+    items(state.agenda, key = { "o_${it.event.id}_${it.index}" }) { o ->
+        AgendaRow(
+            o,
+            state.selected,
+            onClick = { callbacks.open(o) },
+            linkedTask = o.event.linkedTaskId?.let(state.linkedTasks::get),
+            onOpenTask = callbacks.openTask,
+        )
+    }
+    item(key = "bottom") { Spacer(Modifier.height(16.dp)) }
+}
+
+/** Compact toolbar in the window's title bar: Today, day view and a "+" for a new event. */
+@Composable
+private fun CalendarTitleActions(state: CalendarUiState, callbacks: CalendarCallbacks) {
+    val small = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlossyButton(callbacks.goToday, Modifier.testTag(CalendarTags.TODAY), minHeight = 26.dp, contentPadding = small) {
+            Text(stringResource(R.string.calendar_today), maxLines = 1)
+        }
+        GlossyButton({ callbacks.openDay(state.selected) }, minHeight = 26.dp, contentPadding = small) {
+            Text(stringResource(R.string.calendar_day_view), maxLines = 1)
+        }
+        val newLabel = stringResource(R.string.event_new)
+        GlossyButton(
+            { callbacks.newEvent(state.selected) },
+            Modifier.testTag(CalendarTags.NEW_EVENT).semantics { contentDescription = newLabel },
+            minHeight = 26.dp,
+            minWidth = 30.dp,
+            contentPadding = small,
+        ) {
+            Icon(AeroIcons.Plus, null, Modifier.size(14.dp))
         }
     }
 }
@@ -215,6 +275,7 @@ private fun MonthGrid(state: CalendarUiState, callbacks: CalendarCallbacks) {
     val locale = LocalConfiguration.current.locales[0]
     val context = LocalContext.current
     val full = remember(locale) { fullDate(context) }
+    val compact = LocalCompactHeight.current
     val days = remember(state.firstDayOfWeek) { (0..6).map { state.firstDayOfWeek.plus(it.toLong()) } }
     Column(
         Modifier
@@ -245,7 +306,7 @@ private fun MonthGrid(state: CalendarUiState, callbacks: CalendarCallbacks) {
                     Column(
                         Modifier
                             .weight(1f)
-                            .heightIn(min = 52.dp)
+                            .heightIn(min = if (compact) 34.dp else 52.dp)
                             .drawBehind {
                                 val line = colors.rule
                                 drawLine(line, Offset(0f, 0f), Offset(size.width, 0f), density)
@@ -273,7 +334,7 @@ private fun MonthGrid(state: CalendarUiState, callbacks: CalendarCallbacks) {
                                 selected = isSelected
                             }
                             .testTag(CalendarTags.day(cell.date))
-                            .padding(vertical = 6.dp),
+                            .padding(vertical = if (compact) 3.dp else 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -281,7 +342,7 @@ private fun MonthGrid(state: CalendarUiState, callbacks: CalendarCallbacks) {
                             style = if (isToday) AeroTheme.typography.bodyStrong else AeroTheme.typography.body,
                             color = if (cell.inMonth) colors.text else colors.textDisabled,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(if (compact) 2.dp else 4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                             cell.markers.forEach { c ->
                                 Box(Modifier.size(width = 10.dp, height = 4.dp).clip(AeroShapes.Small).background(Color(c)))
@@ -321,7 +382,7 @@ private fun YearView(state: CalendarUiState, callbacks: CalendarCallbacks) {
                         Box(
                             Modifier
                                 .weight(1f)
-                                .heightIn(min = 64.dp)
+                                .heightIn(min = if (LocalCompactHeight.current) 44.dp else 64.dp)
                                 .padding(2.dp)
                                 .drawBehind {
                                     val corner = 3.dp.toPx()

@@ -71,6 +71,20 @@ events from the phone's visible calendars (via `CalendarContract.Instances`) rea
 Planner's own. Tapping one opens it in the system calendar app. Planner never writes to them,
 and they have no reminders or task links.
 
+## Square and landscape screens
+
+When the window is short (under 520dp tall) and about as wide as it is tall or wider, as on
+square phones (720×720, 1440×1440), landscape phones and short split screens, the layout
+switches to a compact mode (`CompactLayout`, `LocalCompactHeight`):
+
+- the taskbar docks on the left edge, giving its height back to content;
+- window margins and title bars shrink, and screen toolbars (Today, Day, New, Show completed)
+  move into the window title bar;
+- the month grid uses shorter rows so a whole month fits, with month and agenda side by side
+  when the window is 560dp or wider;
+- the calculator puts memory and edit keys in a column beside the number pad instead of scrolling;
+- settings section links fit on one scrolling line above the options.
+
 ## Performance
 
 Real blur behind glass needs API 31+, and is skipped on devices that report low RAM

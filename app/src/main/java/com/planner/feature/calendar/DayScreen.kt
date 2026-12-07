@@ -1,5 +1,10 @@
 package com.planner.feature.calendar
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.rememberScrollState
+import com.planner.ui.theme.LocalCompactHeight
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -175,9 +180,16 @@ private val Gutter = 64.dp
 fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
     val context = LocalContext.current
     val colors = AeroTheme.colors
-    ScreenWindow(title = stringResource(R.string.calendar_day_view), icon = AeroIcons.Calendar, onClose = callbacks.close) {
+    val compact = LocalCompactHeight.current
+    ScreenWindow(
+        title = stringResource(R.string.calendar_day_view),
+        icon = AeroIcons.Calendar,
+        onClose = callbacks.close,
+        // Short windows: Today and New move into the title bar so the timeline keeps its height.
+        titleActions = { if (compact) DayTitleActions(state, callbacks) },
+    ) {
         Column(Modifier.fillMaxSize()) {
-            Column(Modifier.padding(8.dp)) {
+            Column(Modifier.padding(if (compact) 4.dp else 8.dp)) {
                 CalendarHeader(
                     title = fullDate(context).format(state.date),
                     previousLabel = stringResource(R.string.cd_previous_day),
@@ -185,7 +197,7 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
                     onPrevious = { callbacks.show(state.date.minusDays(1)) },
                     onNext = { callbacks.show(state.date.plusDays(1)) },
                 )
-                Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (!compact) Row(Modifier.fillMaxWidth().padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     GlossyButton(stringResource(R.string.calendar_today), { callbacks.show(state.today) }, enabled = state.date != state.today)
                     Spacer(Modifier.weight(1f))
                     GlossyButton(onClick = { callbacks.newEvent(state.date, -1) }, modifier = Modifier.testTag(CalendarTags.NEW_EVENT)) {
@@ -194,7 +206,19 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
                         Text(stringResource(R.string.event_new))
                     }
                 }
-                if (state.allDay.isNotEmpty()) {
+                if (state.allDay.isNotEmpty() && compact) {
+                    // One scrolling line of all-day events.
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 4.dp).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        state.allDay.forEach { o ->
+                            AllDayChip(o, highlighted = o.event.id == state.highlight, done = o.event.linkedTaskId in state.doneTaskIds) {
+                                callbacks.open(o)
+                            }
+                        }
+                    }
+                } else if (state.allDay.isNotEmpty()) {
                     FlowRow(
                         Modifier.fillMaxWidth().padding(top = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -208,7 +232,28 @@ fun DayContent(state: DayUiState, callbacks: DayCallbacks) {
                     }
                 }
             }
-            Timeline(state, callbacks, Modifier.weight(1f).padding(horizontal = 8.dp).padding(bottom = 8.dp))
+            val pad = if (compact) 4.dp else 8.dp
+            Timeline(state, callbacks, Modifier.weight(1f).padding(horizontal = pad).padding(bottom = pad))
+        }
+    }
+}
+
+@Composable
+private fun DayTitleActions(state: DayUiState, callbacks: DayCallbacks) {
+    val small = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+    val newLabel = stringResource(R.string.event_new)
+    Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        GlossyButton({ callbacks.show(state.today) }, enabled = state.date != state.today, minHeight = 26.dp, contentPadding = small) {
+            Text(stringResource(R.string.calendar_today), maxLines = 1)
+        }
+        GlossyButton(
+            { callbacks.newEvent(state.date, -1) },
+            Modifier.testTag(CalendarTags.NEW_EVENT).semantics { contentDescription = newLabel },
+            minHeight = 26.dp,
+            minWidth = 30.dp,
+            contentPadding = small,
+        ) {
+            Icon(AeroIcons.Plus, null, Modifier.size(14.dp))
         }
     }
 }

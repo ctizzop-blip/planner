@@ -27,7 +27,7 @@ fun ScreenWindow(
         tint = tint ?: com.planner.ui.theme.AeroTheme.colors.glassTint,
         onClose = onClose,
         titleActions = titleActions,
-        modifier = modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier = modifier.fillMaxSize().padding(if (com.planner.ui.theme.LocalCompactHeight.current) 4.dp else 8.dp),
         content = content,
     )
 }

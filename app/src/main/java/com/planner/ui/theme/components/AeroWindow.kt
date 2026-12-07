@@ -81,6 +81,7 @@ fun AeroWindow(
     val framePx = with(density) { FrameWidth.toPx() }
     var titleHeight by remember { mutableIntStateOf(0) }
     val glow by animateFloatAsState(if (highlighted) 1f else 0f, tween(180), label = "windowGlow")
+    val compact = com.planner.ui.theme.LocalCompactHeight.current
 
     Box(
         modifier
@@ -113,8 +114,8 @@ fun AeroWindow(
                             )
                         } else Modifier,
                     )
-                    .heightIn(min = 36.dp)
-                    .padding(start = 10.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                    .heightIn(min = if (compact) 30.dp else 36.dp)
+                    .padding(start = 10.dp, end = 6.dp, top = if (compact) 2.dp else 4.dp, bottom = if (compact) 2.dp else 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (icon != null) {

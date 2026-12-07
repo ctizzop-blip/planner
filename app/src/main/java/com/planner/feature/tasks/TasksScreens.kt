@@ -1,5 +1,7 @@
 package com.planner.feature.tasks
 
+import com.planner.ui.theme.LocalCompactHeight
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -121,34 +123,50 @@ fun MatrixScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var picking by rememberSaveable { mutableStateOf<Long?>(null) }
     val callbacks = remember(viewModel, links) { viewModel.callbacks(nav, links) { picking = it.id } }
-    ScreenWindow(title = stringResource(R.string.tab_tasks), icon = AeroIcons.Tasks) {
-        MatrixContent(state, callbacks)
-    }
+    MatrixContent(state, callbacks)
     EventPickerHost(picking, state.allTasks(), links) { picking = null }
 }
 
-/** Stateless 2×2 matrix with drag and drop, editor dialog and undo bar. */
+/** Stateless Tasks window: 2×2 matrix with drag and drop, editor dialog and undo bar. */
 @Composable
 fun MatrixContent(state: TasksUiState, callbacks: TasksCallbacks) {
     var editing by remember { mutableStateOf<EditRequest?>(null) }
+    val compact = LocalCompactHeight.current
+    val onNew = { editing = EditRequest.New(Quadrant.DO) }
+    ScreenWindow(
+        title = stringResource(R.string.tab_tasks),
+        icon = AeroIcons.Tasks,
+        // Short windows: the toolbar moves into the title bar so each quadrant shows more rows.
+        titleActions = { if (compact) TasksTitleActions(state.showCompleted, callbacks.setShowCompleted, onNew) },
+    ) {
+        MatrixBody(state, callbacks, compact, onNew) { editing = it }
+    }
+    EditorHost(editing, state, callbacks) { editing = null }
+}
+
+@Composable
+private fun MatrixBody(
+    state: TasksUiState,
+    callbacks: TasksCallbacks,
+    compact: Boolean,
+    onNew: () -> Unit,
+    onEdit: (EditRequest) -> Unit,
+) {
     val drag = remember { MatrixDragState() }
     drag.onDrop = { task, q -> callbacks.moveTo(task, q) }
-    val actions = rememberTaskActions(callbacks) { editing = EditRequest.Existing(it) }
+    val actions = rememberTaskActions(callbacks) { onEdit(EditRequest.Existing(it)) }
     var origin by remember { mutableStateOf(Offset.Zero) }
 
     Box(Modifier.fillMaxSize().onGloballyPositioned { origin = it.positionInRoot() }) {
         Column(Modifier.fillMaxSize()) {
-            TasksToolbar(
-                showCompleted = state.showCompleted,
-                onShowCompleted = callbacks.setShowCompleted,
-                onNew = { editing = EditRequest.New(Quadrant.DO) },
-            )
+            if (!compact) TasksToolbar(showCompleted = state.showCompleted, onShowCompleted = callbacks.setShowCompleted, onNew = onNew)
+            val gap = if (compact) 4.dp else 8.dp
             Column(
-                Modifier.weight(1f).fillMaxWidth().padding(start = 8.dp, end = 8.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                Modifier.weight(1f).fillMaxWidth().padding(start = gap, end = gap, bottom = gap, top = if (compact) gap else 0.dp),
+                verticalArrangement = Arrangement.spacedBy(gap),
             ) {
                 listOf(Quadrant.DO to Quadrant.SCHEDULE, Quadrant.DELEGATE to Quadrant.ELIMINATE).forEach { (a, b) ->
-                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                         listOf(a, b).forEach { q ->
                             QuadrantWindow(
                                 quadrant = q,
@@ -186,8 +204,6 @@ fun MatrixContent(state: TasksUiState, callbacks: TasksCallbacks) {
 
         UndoBarHost(state.undo, callbacks, Modifier.align(Alignment.BottomCenter))
     }
-
-    EditorHost(editing, state, callbacks) { editing = null }
 }
 
 @Composable
@@ -339,6 +355,23 @@ private fun TasksToolbar(showCompleted: Boolean, onShowCompleted: (Boolean) -> U
         }
         Spacer(Modifier.weight(1f))
         AeroCheckbox(showCompleted, onShowCompleted, label = stringResource(R.string.task_show_completed))
+    }
+}
+
+@Composable
+private fun TasksTitleActions(showCompleted: Boolean, onShowCompleted: (Boolean) -> Unit, onNew: () -> Unit) {
+    val newLabel = stringResource(R.string.task_new)
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        AeroCheckbox(showCompleted, onShowCompleted, label = stringResource(R.string.task_show_completed))
+        GlossyButton(
+            onClick = onNew,
+            modifier = Modifier.testTag("new_task").semantics { contentDescription = newLabel },
+            minHeight = 26.dp,
+            minWidth = 30.dp,
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
+        ) {
+            Icon(AeroIcons.Plus, null, Modifier.size(14.dp))
+        }
     }
 }
 

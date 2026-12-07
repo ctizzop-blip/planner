@@ -61,8 +61,8 @@ fun CalendarHeader(
                         if (onTitleClick != null) Modifier.clickable(role = Role.Button, onClickLabel = titleClickLabel, onClick = onTitleClick)
                         else Modifier,
                     )
-                    .heightIn(min = 40.dp)
-                    .padding(vertical = 9.dp)
+                    .heightIn(min = if (com.planner.ui.theme.LocalCompactHeight.current) 30.dp else 40.dp)
+                    .padding(vertical = if (com.planner.ui.theme.LocalCompactHeight.current) 4.dp else 9.dp)
                     .semantics { heading() },
             )
             HeaderArrow(left = false, description = nextLabel, onClick = onNext)
@@ -74,7 +74,7 @@ fun CalendarHeader(
 private fun HeaderArrow(left: Boolean, description: String, onClick: () -> Unit) {
     GlossyButton(
         onClick = onClick,
-        minHeight = 40.dp,
+        minHeight = if (com.planner.ui.theme.LocalCompactHeight.current) 30.dp else 40.dp,
         minWidth = 48.dp,
         contentPadding = PaddingValues(6.dp),
         modifier = Modifier.semantics { contentDescription = description },

@@ -7,6 +7,17 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -44,23 +55,8 @@ import com.planner.ui.theme.glass.GlassBackground
 /** Dark translucent glass strip along the bottom edge; extends behind the navigation bar. */
 @Composable
 fun AeroTaskbar(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    val colors = AeroTheme.colors
     Box(modifier.fillMaxWidth()) {
-        GlassBackground(
-            tint = colors.taskbarTint,
-            modifier = Modifier.matchParentSize(),
-            glossHeight = { it.height * 0.45f },
-            style = com.planner.ui.theme.glass.GlassStyle.Smoked,
-        )
-        Spacer(
-            Modifier
-                .matchParentSize()
-                .drawBehind {
-                    // Top edge: dark line then a bright line, like the edge of a glass pane.
-                    drawLine(Color.Black.copy(alpha = 0.6f), Offset(0f, 0f), Offset(size.width, 0f), density)
-                    drawLine(Color.White.copy(alpha = 0.35f), Offset(0f, density), Offset(size.width, density), density)
-                },
-        )
+        TaskbarGlass(vertical = false)
         Row(
             Modifier
                 .fillMaxWidth()
@@ -75,6 +71,56 @@ fun AeroTaskbar(modifier: Modifier = Modifier, content: @Composable RowScope.() 
 }
 
 /**
+ * The same taskbar docked on the left edge, for short windows (square displays, landscape
+ * phones) where height is scarcer than width. Extends behind the status and navigation bars.
+ */
+@Composable
+fun AeroSideTaskbar(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Box(modifier.fillMaxHeight()) {
+        TaskbarGlass(vertical = true)
+        Column(
+            Modifier
+                .fillMaxHeight()
+                .windowInsetsPadding(
+                    WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        .only(WindowInsetsSides.Start + WindowInsetsSides.Vertical),
+                )
+                .width(56.dp)
+                .padding(horizontal = 5.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            content = content,
+        )
+    }
+}
+
+@Composable
+private fun BoxScope.TaskbarGlass(vertical: Boolean) {
+    val colors = AeroTheme.colors
+    GlassBackground(
+        tint = colors.taskbarTint,
+        modifier = Modifier.matchParentSize(),
+        glossHeight = { it.height * if (vertical) 0.2f else 0.45f },
+        style = com.planner.ui.theme.glass.GlassStyle.Smoked,
+    )
+    Spacer(
+        Modifier
+            .matchParentSize()
+            .drawBehind {
+                // Inner edge: dark line then a bright line, like the edge of a glass pane.
+                if (vertical) {
+                    val x = size.width - density / 2
+                    drawLine(Color.Black.copy(alpha = 0.6f), Offset(x, 0f), Offset(x, size.height), density)
+                    drawLine(Color.White.copy(alpha = 0.35f), Offset(x - density, 0f), Offset(x - density, size.height), density)
+                } else {
+                    drawLine(Color.Black.copy(alpha = 0.6f), Offset(0f, 0f), Offset(size.width, 0f), density)
+                    drawLine(Color.White.copy(alpha = 0.35f), Offset(0f, density), Offset(size.width, density), density)
+                }
+            },
+    )
+}
+
+/**
  * Large icon button on the taskbar. The selected button sits on a lighter glowing glass tile;
  * pressing brightens it with a stronger glow. Long press shows a tooltip with [label].
  */
@@ -85,16 +131,36 @@ fun RowScope.TaskbarButton(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+) = TaskbarTile(icon, label, selected, onClick, modifier.weight(1f).widthIn(max = 96.dp).fillMaxHeight(), iconSize = 34.dp)
+
+/** A button on the side taskbar: a square tile the width of the bar. */
+@Composable
+fun ColumnScope.TaskbarButton(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = TaskbarTile(icon, label, selected, onClick, modifier.fillMaxWidth().weight(1f, fill = false).height(50.dp), iconSize = 30.dp)
+
+@Composable
+private fun TaskbarTile(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+    iconSize: Dp,
 ) {
     val colors = AeroTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val sel by animateFloatAsState(if (selected) 1f else 0f, tween(220), label = "tbSel")
     val press by animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 50 else 260), label = "tbPress")
-    AeroTooltipBox(label, modifier.weight(1f).widthIn(max = 96.dp).fillMaxHeight()) {
+    AeroTooltipBox(label, modifier) {
         Box(
             Modifier
-                .fillMaxHeight()
+                .fillMaxSize()
                 .selectable(selected, interaction, indication = null, role = Role.Tab, onClick = onClick)
                 .semantics { contentDescription = label }
                 .padding(horizontal = 4.dp)
@@ -137,7 +203,7 @@ fun RowScope.TaskbarButton(
                 },
             contentAlignment = Alignment.Center,
         ) {
-            Image(icon, contentDescription = null, modifier = Modifier.size(34.dp))
+            Image(icon, contentDescription = null, modifier = Modifier.size(iconSize))
         }
     }
 }

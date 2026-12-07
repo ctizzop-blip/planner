@@ -76,7 +76,7 @@ fun AeroDialog(
             fillHeight = false,
             bodyColor = colors.contentPane,
             modifier = modifier
-                .padding(20.dp)
+                .padding(if (com.planner.ui.theme.LocalCompactHeight.current) 8.dp else 20.dp)
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
                 .graphicsLayer {

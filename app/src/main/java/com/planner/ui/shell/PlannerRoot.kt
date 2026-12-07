@@ -1,5 +1,13 @@
 package com.planner.ui.shell
 
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.systemBars
+import com.planner.ui.theme.CompactLayout
+import com.planner.ui.theme.LocalCompactHeight
+import com.planner.ui.theme.components.AeroSideTaskbar
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -81,22 +89,49 @@ fun PlannerRoot(
                         onIntentHandled()
                     }
                 }
-                Column(Modifier.fillMaxSize()) {
-                    Box(
-                        Modifier
-                            .weight(1f)
-                            .windowInsetsPadding(
-                                WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
-                            ),
-                    ) {
-                        PlannerNavHost(nav, Modifier.fillMaxSize())
-                        ReminderBalloonHost(
-                            alerts = alerts,
-                            onOpen = { nav.navigate(CalendarRoutes.day(it.start.toLocalDate(), it.event.id)) },
-                            modifier = Modifier.align(Alignment.BottomStart),
-                        )
+                BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val compact = CompactLayout.isCompact(maxWidth.value, maxHeight.value)
+                    // Movable so screens keep their state when the taskbar switches sides (e.g. on rotation).
+                    val main = remember(nav) {
+                        movableContentOf { modifier: Modifier ->
+                            Box(modifier) {
+                                PlannerNavHost(nav, Modifier.fillMaxSize())
+                                ReminderBalloonHost(
+                                    alerts = alerts,
+                                    onOpen = { nav.navigate(CalendarRoutes.day(it.start.toLocalDate(), it.event.id)) },
+                                    modifier = Modifier.align(Alignment.BottomStart),
+                                )
+                            }
+                        }
                     }
-                    PlannerTaskbar(nav)
+                    CompositionLocalProvider(LocalCompactHeight provides compact) {
+                        if (compact) {
+                            // Square or landscape: dock the taskbar on the left so content keeps the height.
+                            Row(Modifier.fillMaxSize()) {
+                                PlannerTaskbar(nav, side = true)
+                                main(
+                                    Modifier
+                                        .weight(1f)
+                                        .fillMaxHeight()
+                                        .windowInsetsPadding(
+                                            WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                                                .only(WindowInsetsSides.Vertical + WindowInsetsSides.End),
+                                        ),
+                                )
+                            }
+                        } else {
+                            Column(Modifier.fillMaxSize()) {
+                                main(
+                                    Modifier
+                                        .weight(1f)
+                                        .windowInsetsPadding(
+                                            WindowInsets.statusBars.union(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)),
+                                        ),
+                                )
+                                PlannerTaskbar(nav, side = false)
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -167,26 +202,24 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
 }
 
 @Composable
-private fun PlannerTaskbar(nav: NavHostController) {
+private fun PlannerTaskbar(nav: NavHostController, side: Boolean) {
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    AeroTaskbar {
-        TopLevel.entries.forEach { tab ->
-            val selected = destination?.hierarchy?.any { it.route == tab.route } == true ||
-                destination?.route?.startsWith(tab.route + "/") == true
-            TaskbarButton(
-                icon = tab.icon(),
-                label = stringResource(tab.label),
-                selected = selected,
-                onClick = {
-                    nav.navigate(tab.route) {
-                        popUpTo(nav.graph.findStartDestination().id) { saveState = true }
-                        launchSingleTop = true
-                        restoreState = true
-                    }
-                },
-            )
+    val tabs = TopLevel.entries.map { tab ->
+        val selected = destination?.hierarchy?.any { it.route == tab.route } == true ||
+            destination?.route?.startsWith(tab.route + "/") == true
+        Triple(tab, selected) {
+            nav.navigate(tab.route) {
+                popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
+    }
+    if (side) {
+        AeroSideTaskbar { tabs.forEach { (tab, selected, go) -> TaskbarButton(tab.icon(), stringResource(tab.label), selected, go) } }
+    } else {
+        AeroTaskbar { tabs.forEach { (tab, selected, go) -> TaskbarButton(tab.icon(), stringResource(tab.label), selected, go) } }
     }
 }
 
