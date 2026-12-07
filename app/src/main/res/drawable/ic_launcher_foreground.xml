@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Glass tile -->
+    <path android:pathData="M36,30h36a6,6 0 0 1 6,6v36a6,6 0 0 1 -6,6h-36a6,6 0 0 1 -6,-6v-36a6,6 0 0 1 6,-6z"
+        android:strokeColor="#B3203040" android:strokeWidth="1.2">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="0" android:startY="30" android:endX="0" android:endY="78"
+                android:startColor="#FFFFFFFF" android:endColor="#FFD3E1EF" />
+        </aapt:attr>
+    </path>
+    <!-- Four quadrant squares -->
+    <path android:fillColor="#FFD9534F" android:pathData="M36,36h16v16h-16z" />
+    <path android:fillColor="#FF4A8FD9" android:pathData="M56,36h16v16h-16z" />
+    <path android:fillColor="#FFE8A33B" android:pathData="M36,56h16v16h-16z" />
+    <path android:fillColor="#FF9A9A9A" android:pathData="M56,56h16v16h-16z" />
+    <!-- Check on the first square -->
+    <path android:strokeColor="#FFFFFFFF" android:strokeWidth="2.6" android:strokeLineCap="round"
+        android:strokeLineJoin="round" android:pathData="M39.5,44.5l3.5,3.5l6,-7.5" />
+    <!-- Gloss over the top half -->
+    <path android:fillColor="#59FFFFFF" android:pathData="M36,30h36a6,6 0 0 1 6,6v18h-48v-18a6,6 0 0 1 6,-6z" />
+</vector>

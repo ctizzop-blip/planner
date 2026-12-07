@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Planner</string>
+
+    <!-- Common -->
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="undo">Undo</string>
+    <string name="cd_close">Close</string>
+    <string name="cd_increase">Increase</string>
+    <string name="cd_decrease">Decrease</string>
+    <string name="cd_hour">Hour</string>
+    <string name="cd_minute">Minute</string>
+    <string name="cd_open_menu">Open menu</string>
+
+    <!-- Taskbar -->
+    <string name="tab_calendar">Calendar</string>
+    <string name="tab_tasks">Tasks</string>
+    <string name="tab_calculator">Calculator</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Placeholders (phase A) -->
+    <string name="placeholder_heading">Coming soon</string>
+    <string name="placeholder_calendar">The month view, agenda and reminders arrive in phase D.</string>
+    <string name="placeholder_tasks">The Eisenhower Matrix arrives in phase C.</string>
+    <string name="placeholder_calculator">The calculator arrives in phase B.</string>
+
+    <!-- Quadrants -->
+    <string name="quadrant_do">Do</string>
+    <string name="quadrant_schedule">Schedule</string>
+    <string name="quadrant_delegate">Delegate</string>
+    <string name="quadrant_eliminate">Eliminate</string>
+
+    <!-- Menus -->
+    <string name="menu_complete">Complete</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_move_to">Move to</string>
+    <string name="menu_delete">Delete</string>
+
+    <!-- Settings -->
+    <string name="settings_appearance">Appearance and Personalization</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_glass_tint">Glass color</string>
+    <string name="settings_developer">Design system</string>
+    <string name="settings_open_gallery">View all components</string>
+    <string name="theme_aero">Aero</string>
+    <string name="theme_basic_dark">Basic Dark</string>
+    <string name="theme_system">Follow system setting</string>
+    <string name="tint_sky">Sky</string>
+    <string name="tint_teal">Teal</string>
+    <string name="tint_violet">Violet</string>
+    <string name="tint_rose">Rose</string>
+    <string name="tint_leaf">Leaf</string>
+    <string name="tint_graphite">Graphite</string>
+
+    <!-- Component gallery -->
+    <string name="gallery_title">Component Gallery</string>
+    <string name="gallery_buttons">Buttons</string>
+    <string name="gallery_normal">Normal</string>
+    <string name="gallery_orange">Orange hot</string>
+    <string name="gallery_disabled">Disabled</string>
+    <string name="gallery_tooltip">Long-press me</string>
+    <string name="gallery_tooltip_text">This is a tooltip</string>
+    <string name="gallery_choices">Check boxes, radio buttons and slider</string>
+    <string name="gallery_option_a">Show completed tasks</string>
+    <string name="gallery_option_b">Remind me before events</string>
+    <string name="gallery_radio_1">First option</string>
+    <string name="gallery_radio_2">Second option</string>
+    <string name="gallery_radio_3">Third option</string>
+    <string name="gallery_slider">Example slider</string>
+    <string name="gallery_inputs">Text box, spinners, drop-down and tabs</string>
+    <string name="gallery_type_here">Type here</string>
+    <string name="gallery_number">Example number</string>
+    <string name="gallery_tab_general">General</string>
+    <string name="gallery_tab_details">Details</string>
+    <string name="gallery_tab_more">More</string>
+    <string name="gallery_list">Explorer-style list</string>
+    <string name="gallery_list_hint">Tap to select, long-press for the context menu.</string>
+    <string name="gallery_item_1">Prepare quarterly report</string>
+    <string name="gallery_item_2">Call the dentist</string>
+    <string name="gallery_item_3">Sort old photos</string>
+    <string name="gallery_windows">Windows and dialogs</string>
+    <string name="gallery_window_body">Tinted glass window</string>
+    <string name="gallery_open_dialog">Open dialog</string>
+    <string name="gallery_toggle_glow">Toggle drop glow</string>
+    <string name="gallery_dialog_title">Example dialog</string>
+    <string name="gallery_dialog_body">Dialogs are small Aero windows with a gray button strip.</string>
+    <string name="gallery_feedback">Progress and notifications</string>
+    <string name="gallery_show_balloon">Show balloon</string>
+    <string name="gallery_balloon_title">Team meeting</string>
+    <string name="gallery_balloon_body">Starts in 15 minutes · Room 4</string>
+    <string name="gallery_info_bar">Task deleted.</string>
+    <string name="gallery_show_info_bar">Show info bar</string>
+</resources>
