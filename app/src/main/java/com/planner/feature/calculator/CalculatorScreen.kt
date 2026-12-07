@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -239,30 +240,30 @@ private fun Keypad(onKey: (CalcKey) -> Unit, compact: Boolean, modifier: Modifie
         listOf(digit(7), digit(8), digit(9), op(BinaryOp.Divide), KeySpec("%", CalcKey.Percent, "key_percent", R.string.calc_cd_percent)),
         listOf(digit(4), digit(5), digit(6), op(BinaryOp.Multiply), KeySpec("1/x", CalcKey.Reciprocal, "key_reciprocal", R.string.calc_cd_reciprocal)),
     )
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
-        rows.forEach { row ->
-            Row(rowModifier().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                row.forEach { spec -> CalcButton(spec, onKey, Modifier.weight(1f).fillMaxHeight()) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Exact column width shared by every row, so the bottom block (tall "=", wide "0") lines up.
+        val cell = (maxWidth - gap * 4) / 5
+        Column(Modifier.fillMaxWidth().then(if (compact) Modifier else Modifier.fillMaxHeight()), verticalArrangement = Arrangement.spacedBy(gap)) {
+            rows.forEach { row ->
+                Row(rowModifier().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    row.forEach { spec -> CalcButton(spec, onKey, Modifier.width(cell).fillMaxHeight()) }
+                }
             }
-        }
-        // Last two rows share a tall "=" on the right; "0" is double width.
-        Row(
-            rowModifier(span = 2).fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(gap),
-        ) {
-            Column(Modifier.weight(4f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    listOf(digit(1), digit(2), digit(3), op(BinaryOp.Subtract)).forEach {
-                        CalcButton(it, onKey, Modifier.weight(1f).fillMaxHeight())
+            Row(rowModifier(span = 2).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                Column(Modifier.width(cell * 4 + gap * 3).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        listOf(digit(1), digit(2), digit(3), op(BinaryOp.Subtract)).forEach {
+                            CalcButton(it, onKey, Modifier.width(cell).fillMaxHeight())
+                        }
+                    }
+                    Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                        CalcButton(digit(0), onKey, Modifier.width(cell * 2 + gap).fillMaxHeight())
+                        CalcButton(KeySpec(".", CalcKey.Decimal, "key_decimal", R.string.calc_cd_decimal, emphasis = true), onKey, Modifier.width(cell).fillMaxHeight())
+                        CalcButton(op(BinaryOp.Add), onKey, Modifier.width(cell).fillMaxHeight())
                     }
                 }
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    CalcButton(digit(0), onKey, Modifier.weight(2f).fillMaxHeight())
-                    CalcButton(KeySpec(".", CalcKey.Decimal, "key_decimal", R.string.calc_cd_decimal, emphasis = true), onKey, Modifier.weight(1f).fillMaxHeight())
-                    CalcButton(op(BinaryOp.Add), onKey, Modifier.weight(1f).fillMaxHeight())
-                }
+                CalcButton(KeySpec("=", CalcKey.Equals, "key_equals", R.string.calc_cd_equals), onKey, Modifier.width(cell).fillMaxHeight())
             }
-            CalcButton(KeySpec("=", CalcKey.Equals, "key_equals", R.string.calc_cd_equals), onKey, Modifier.weight(1f).fillMaxHeight())
         }
     }
 }
