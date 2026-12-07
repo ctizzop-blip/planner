@@ -15,6 +15,10 @@ compileSdk 37.1).
 ./gradlew lintDebug
 ```
 
+CI: every push runs `.github/workflows/build-debug.yml`, which builds the debug APK and attaches
+it to the run as an artifact named `planner-debug-<commit>` (kept 30 days). Download it from the
+run's summary page on the repository's Actions tab.
+
 ## Toolchain
 
 | Tool | Version | Note |
