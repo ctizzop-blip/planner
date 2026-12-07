@@ -23,7 +23,31 @@
     <string name="placeholder_heading">Coming soon</string>
     <string name="placeholder_calendar">The month view, agenda and reminders arrive in phase D.</string>
     <string name="placeholder_tasks">The Eisenhower Matrix arrives in phase C.</string>
-    <string name="placeholder_calculator">The calculator arrives in phase B.</string>
+
+    <!-- Calculator -->
+    <string name="calc_error_divide_by_zero">Cannot divide by zero</string>
+    <string name="calc_error_undefined">Result is undefined</string>
+    <string name="calc_error_invalid_input">Invalid input</string>
+    <string name="calc_error_overflow">Overflow</string>
+    <string name="calc_memory_indicator">Memory holds a value</string>
+    <string name="calc_cd_memory_clear">Memory clear</string>
+    <string name="calc_cd_memory_recall">Memory recall</string>
+    <string name="calc_cd_memory_store">Memory store</string>
+    <string name="calc_cd_memory_add">Memory add</string>
+    <string name="calc_cd_memory_subtract">Memory subtract</string>
+    <string name="calc_cd_backspace">Backspace</string>
+    <string name="calc_cd_clear_entry">Clear entry</string>
+    <string name="calc_cd_clear">Clear</string>
+    <string name="calc_cd_negate">Positive negative</string>
+    <string name="calc_cd_sqrt">Square root</string>
+    <string name="calc_cd_percent">Percent</string>
+    <string name="calc_cd_reciprocal">Reciprocal</string>
+    <string name="calc_cd_decimal">Decimal separator</string>
+    <string name="calc_cd_add">Plus</string>
+    <string name="calc_cd_subtract">Minus</string>
+    <string name="calc_cd_multiply">Multiply by</string>
+    <string name="calc_cd_divide">Divide by</string>
+    <string name="calc_cd_equals">Equals</string>
 
     <!-- Quadrants -->
     <string name="quadrant_do">Do</string>

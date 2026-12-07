@@ -24,7 +24,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.planner.domain.settings.AppSettings
 import com.planner.domain.settings.ThemeMode
-import com.planner.feature.calculator.CalculatorPlaceholder
+import com.planner.feature.calculator.CalculatorScreen
 import com.planner.feature.calendar.CalendarPlaceholder
 import com.planner.feature.settings.ComponentGalleryScreen
 import com.planner.feature.settings.SettingsScreen
@@ -73,7 +73,7 @@ private fun PlannerNavHost(nav: NavHostController, modifier: Modifier) {
     ) {
         composable(TopLevel.CALENDAR.route) { CalendarPlaceholder() }
         composable(TopLevel.TASKS.route) { TasksPlaceholder() }
-        composable(TopLevel.CALCULATOR.route) { CalculatorPlaceholder() }
+        composable(TopLevel.CALCULATOR.route) { CalculatorScreen() }
         composable(TopLevel.SETTINGS.route) { SettingsScreen(onOpenGallery = { nav.navigate(Routes.GALLERY) }) }
         composable(Routes.GALLERY) { ComponentGalleryScreen(onClose = { nav.popBackStack() }) }
     }
