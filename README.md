@@ -15,9 +15,10 @@ compileSdk 37.1).
 ./gradlew lintDebug
 ```
 
-CI: every push runs `.github/workflows/build-debug.yml`, which builds the debug APK and attaches
-it to the run as an artifact named `planner-debug-<commit>` (kept 30 days). Download it from the
-run's summary page on the repository's Actions tab.
+CI: every push runs `.github/workflows/build-debug.yml`, which builds the debug APK, runs the unit
+tests and lint, and attaches the APK to the run as `planner-debug-<commit>` (kept 30 days) and the
+test and lint reports as `reports-<commit>` (kept 14 days). Download them from the run's summary
+page on the repository's Actions tab. The APK is uploaded even if tests or lint then fail.
 
 ## Toolchain
 
