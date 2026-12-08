@@ -5,15 +5,15 @@
     android:viewportWidth="108" android:viewportHeight="108">
     <!-- Glass tile -->
     <path android:pathData="M36,30h36a6,6 0 0 1 6,6v36a6,6 0 0 1 -6,6h-36a6,6 0 0 1 -6,-6v-36a6,6 0 0 1 6,-6z"
-        android:strokeColor="#B3203040" android:strokeWidth="1.2">
+        android:strokeColor="#B3203A28" android:strokeWidth="1.2">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="30" android:endX="0" android:endY="78"
-                android:startColor="#FFFFFFFF" android:endColor="#FFD3E1EF" />
+                android:startColor="#FFFFFFFF" android:endColor="#FFD4EBD8" />
         </aapt:attr>
     </path>
     <!-- Four quadrant squares -->
     <path android:fillColor="#FFD9534F" android:pathData="M36,36h16v16h-16z" />
-    <path android:fillColor="#FF4A8FD9" android:pathData="M56,36h16v16h-16z" />
+    <path android:fillColor="#FF4CAE5A" android:pathData="M56,36h16v16h-16z" />
     <path android:fillColor="#FFE8A33B" android:pathData="M36,56h16v16h-16z" />
     <path android:fillColor="#FF9A9A9A" android:pathData="M56,56h16v16h-16z" />
     <!-- Check on the first square -->
